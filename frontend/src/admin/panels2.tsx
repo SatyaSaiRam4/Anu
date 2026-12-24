@@ -95,21 +95,21 @@ export function GalleryPanel() {
         <Panel title={`Guest photos awaiting approval (${pending.length})`}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {pending.map((u) => (
-              <div key={u.id} className="overflow-hidden rounded-xl border border-gold/25 bg-white">
+              <div key={u.id} className="overflow-hidden rounded-xl border border-black/[0.07] bg-white">
                 <a href={u.url} target="_blank" rel="noopener noreferrer">
                   <img src={u.thumb_url || u.url} alt="" className="aspect-square w-full object-cover" loading="lazy" />
                 </a>
                 <div className="p-2 text-sm">
                   <p className="truncate">{u.guest_name || 'Guest'}</p>
-                  <p className="text-xs text-ink/50">{formatShort(u.created_at)}</p>
+                  <p className="text-xs text-black/45">{formatShort(u.created_at)}</p>
                   <div className="mt-2 flex gap-1.5">
-                    <button className="flex-1 rounded-lg bg-leaf py-1.5 text-white" onClick={() => act(() => send('patch', `/admin/guest-uploads/${u.id}/approve`), 'Approved')} aria-label="Approve">
+                    <button className="flex-1 rounded-lg bg-emerald-600 py-1.5 text-white" onClick={() => act(() => send('patch', `/admin/guest-uploads/${u.id}/approve`), 'Approved')} aria-label="Approve">
                       <Check className="mx-auto size-4" />
                     </button>
-                    <button className="flex-1 rounded-lg bg-maroon py-1.5 text-white" onClick={() => act(() => send('patch', `/admin/guest-uploads/${u.id}/reject`), 'Rejected')} aria-label="Reject">
+                    <button className="flex-1 rounded-lg bg-red-600 py-1.5 text-white" onClick={() => act(() => send('patch', `/admin/guest-uploads/${u.id}/reject`), 'Rejected')} aria-label="Reject">
                       <X className="mx-auto size-4" />
                     </button>
-                    <button className="rounded-lg border border-maroon/30 px-2 text-maroon" onClick={() => confirm('Delete this photo?') && act(() => send('delete', `/admin/guest-uploads/${u.id}`))} aria-label="Delete">
+                    <button className="rounded-lg border border-red-200 px-2 text-[#1f2a2e]" onClick={() => confirm('Delete this photo?') && act(() => send('delete', `/admin/guest-uploads/${u.id}`))} aria-label="Delete">
                       <Trash className="size-4" />
                     </button>
                   </div>
@@ -121,7 +121,7 @@ export function GalleryPanel() {
       )}
 
       <Panel title="Upload photos" subtitle="Preview, choose a category, then upload. Photos are resized and compressed automatically.">
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-gold/45 bg-white/50 px-4 py-8 text-maroon hover:border-gold">
+        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-black/15 bg-[#fcfbf8] px-4 py-8 text-[#1f2a2e] hover:border-gold">
           <ImagePlus className="size-8 text-gold-dark" />
           <span className="font-display text-sm tracking-wide">Choose photos</span>
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { setFiles((f) => [...f, ...Array.from(e.target.files ?? [])]); e.target.value = '' }} />
@@ -163,18 +163,18 @@ export function GalleryPanel() {
             <button
               key={c.id}
               onClick={() => setFilter(c.id)}
-              className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm', filter === c.id ? 'border-maroon bg-maroon text-ivory' : 'border-gold/40')}
+              className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm', filter === c.id ? 'border-[#0b2228] bg-[#0b2228] text-white' : 'border-black/10 bg-white')}
             >
               {c.name}
             </button>
           ))}
         </div>
         {shown.length === 0 ? (
-          <p className="text-ink/60">No photos here yet.</p>
+          <p className="text-black/55">No photos here yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((img, i) => (
-              <div key={img.id} className="overflow-hidden rounded-xl border border-gold/25 bg-white">
+              <div key={img.id} className="overflow-hidden rounded-xl border border-black/[0.07] bg-white">
                 <div className="relative">
                   <img src={img.thumb_url || img.url} alt="" className="aspect-square w-full object-cover" loading="lazy" />
                   {img.source === 'guest' && <span className="absolute top-1.5 left-1.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">guest</span>}
@@ -196,7 +196,7 @@ export function GalleryPanel() {
                     defaultValue={img.caption}
                     onBlur={(e) => e.target.value !== img.caption && act(() => send('patch', `/admin/gallery/${img.id}`, { caption: e.target.value }), 'Caption saved')}
                   />
-                  <div className="flex justify-between text-maroon">
+                  <div className="flex justify-between text-[#1f2a2e]">
                     <button onClick={() => move(img, -1)} disabled={i === 0} className="p-1.5 disabled:opacity-30" aria-label="Move earlier"><ArrowUp className="size-4" /></button>
                     <button onClick={() => move(img, 1)} disabled={i === shown.length - 1} className="p-1.5 disabled:opacity-30" aria-label="Move later"><ArrowDown className="size-4" /></button>
                     <button onClick={() => act(() => send('post', `/admin/gallery/${img.id}/hero`), 'Hero photo updated')} className="p-1.5" aria-label="Set as hero photo"><Star className="size-4" /></button>
@@ -214,9 +214,9 @@ export function GalleryPanel() {
           {cats.map((c) => (
             <li key={c.id} className="flex items-center justify-between rounded-xl border border-gold/20 bg-white/60 px-3 py-2">
               <span>
-                {c.name} {c.name_te && <span className="font-telugu text-ink/60">· {c.name_te}</span>}
+                {c.name} {c.name_te && <span className="font-telugu text-black/55">· {c.name_te}</span>}
               </span>
-              <button className="p-1 text-maroon" onClick={() => confirm(`Delete category “${c.name}”? Photos stay, uncategorised.`) && act(() => send('delete', `/admin/categories/${c.id}`))} aria-label="Delete category">
+              <button className="p-1 text-[#1f2a2e]" onClick={() => confirm(`Delete category “${c.name}”? Photos stay, uncategorised.`) && act(() => send('delete', `/admin/categories/${c.id}`))} aria-label="Delete category">
                 <Trash className="size-4" />
               </button>
             </li>
@@ -297,7 +297,7 @@ export function WishesPanel() {
     >
       <div className="mb-4 flex flex-wrap gap-2">
         {(['pending', 'approved', 'rejected', ''] as const).map((s) => (
-          <button key={s} onClick={() => setStatus(s)} className={cn('rounded-full border px-3.5 py-1.5 text-sm capitalize', status === s ? 'border-maroon bg-maroon text-ivory' : 'border-gold/40')}>
+          <button key={s} onClick={() => setStatus(s)} className={cn('rounded-full border px-3.5 py-1.5 text-sm capitalize', status === s ? 'border-[#0b2228] bg-[#0b2228] text-white' : 'border-black/10 bg-white')}>
             {s || 'All'}
           </button>
         ))}
@@ -308,44 +308,44 @@ export function WishesPanel() {
       </div>
 
       {!items ? (
-        <p className="text-ink/60">Loading…</p>
+        <p className="text-black/55">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="text-ink/60">No wishes here.</p>
+        <p className="text-black/55">No wishes here.</p>
       ) : (
         <ul className="grid gap-3">
           {items.map((w) => (
-            <li key={w.id} className="flex gap-3 rounded-xl border border-gold/25 bg-white/70 p-3 sm:p-4">
+            <li key={w.id} className="flex gap-3 rounded-xl border border-black/[0.07] bg-white/70 p-3 sm:p-4">
               {w.photo_thumb_url ? (
                 <a href={w.photo_url} target="_blank" rel="noopener noreferrer" className="shrink-0">
                   <img src={w.photo_thumb_url} alt="" className="size-14 rounded-full object-cover" />
                 </a>
               ) : (
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-cream font-display text-xl text-maroon">{w.guest_name[0]}</span>
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#fbf3df] text-xl font-semibold text-[#1f2a2e]">{w.guest_name[0]}</span>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2">
-                  <p className="font-display text-maroon">{w.guest_name}</p>
+                  <p className="font-semibold text-[#1f2a2e]">{w.guest_name}</p>
                   {w.relationship && <p className="text-sm text-ink/55">· {w.relationship}</p>}
-                  <span className={cn('rounded-full px-2 py-0.5 text-xs', w.status === 'approved' ? 'bg-leaf/15 text-leaf' : w.status === 'pending' ? 'bg-marigold/15 text-marigold' : 'bg-ink/10 text-ink/60')}>{w.status}</span>
+                  <span className={cn('rounded-full px-2 py-0.5 text-xs', w.status === 'approved' ? 'bg-emerald-600/15 text-leaf' : w.status === 'pending' ? 'bg-marigold/15 text-marigold' : 'bg-ink/10 text-black/55')}>{w.status}</span>
                   {w.is_featured && <Star className="size-3.5 fill-gold text-gold" />}
                   <span className="ml-auto text-xs text-ink/45">{formatShort(w.created_at)}</span>
                 </div>
                 <p className={cn('mt-1 whitespace-pre-line text-ink/85', hasTelugu(w.message) && 'te')}>{w.message}</p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {w.status !== 'approved' && (
-                    <button className="flex items-center gap-1 rounded-lg bg-leaf px-3 py-1.5 text-sm text-white" onClick={() => act(w, 'patch', '/approve')}>
+                    <button className="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm text-white" onClick={() => act(w, 'patch', '/approve')}>
                       <Check className="size-4" /> Approve
                     </button>
                   )}
                   {w.status !== 'rejected' && (
-                    <button className="flex items-center gap-1 rounded-lg border border-maroon/30 px-3 py-1.5 text-sm text-maroon" onClick={() => act(w, 'patch', '/reject')}>
+                    <button className="flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-sm text-[#1f2a2e]" onClick={() => act(w, 'patch', '/reject')}>
                       <Ban className="size-4" /> Reject
                     </button>
                   )}
                   <button className="flex items-center gap-1 rounded-lg border border-gold/40 px-3 py-1.5 text-sm text-gold-dark" onClick={() => act(w, 'patch', `/feature?featured=${!w.is_featured}`)}>
                     <Star className={cn('size-4', w.is_featured && 'fill-gold')} /> {w.is_featured ? 'Unfeature' : 'Feature'}
                   </button>
-                  <button className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-ink/55 hover:text-maroon" onClick={() => confirm('Delete this wish permanently?') && act(w, 'delete', '')}>
+                  <button className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-ink/55 hover:text-[#1f2a2e]" onClick={() => confirm('Delete this wish permanently?') && act(w, 'delete', '')}>
                     <Trash className="size-4" /> Delete
                   </button>
                 </div>
@@ -374,7 +374,7 @@ const SECTION_LABELS: Record<string, string> = {
 
 export function SettingsPanel() {
   const { data, set, save, dirty, saving } = useResource<Settings>('/admin/settings')
-  if (!data) return <p className="text-ink/60">Loading…</p>
+  if (!data) return <p className="text-black/55">Loading…</p>
   const saveSettings = () =>
     save('/admin/settings', {
       site_title: data.site_title,
@@ -415,7 +415,7 @@ export function SettingsPanel() {
               </div>
             </div>
           </Grid>
-          <button className="self-start text-sm text-maroon underline" onClick={() => { set('theme_primary', '#7a1f2b'); set('theme_accent', '#b8892c') }}>
+          <button className="self-start text-sm text-[#1f2a2e] underline" onClick={() => { set('theme_primary', '#7a1f2b'); set('theme_accent', '#b8892c') }}>
             Reset to default colours
           </button>
           <MediaField label="Background music" kind="audio" value={data.music_url} onChange={(v) => set('music_url', v)} hint="MP3 recommended. Plays only after a guest taps “Open Wedding Invitation”." />

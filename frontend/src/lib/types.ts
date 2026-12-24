@@ -100,6 +100,7 @@ export interface Venue {
   contacts: Contact[]
   parking_info: string
   parking_info_te: string
+  is_primary: boolean
 }
 
 export interface WeddingEvent {
@@ -110,6 +111,7 @@ export interface WeddingEvent {
   starts_at: string | null
   ends_at: string | null
   time_label: string
+  time_label_te: string
   description: string
   description_te: string
   venue_id: number | null
@@ -121,6 +123,7 @@ export interface Site {
   invitation: Invitation
   couple: Couple
   venue: Venue | null
+  venues: Venue[]
   events: WeddingEvent[]
 }
 

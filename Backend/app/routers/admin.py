@@ -28,7 +28,8 @@ from app.models import (
     WeddingVenue,
 )
 from app.realtime import hub
-from app.routers.public import approved_count, primary_venue, wish_payload
+from app.maplinks import coords_from_link
+from app.routers.public import all_venues, approved_count, primary_venue, wish_payload
 from app.schemas import (
     DEFAULT_SECTIONS,
     CategoryIn,
@@ -41,6 +42,7 @@ from app.schemas import (
     ImagePatch,
     InvitationIn,
     InvitationOut,
+    MapLinkIn,
     ReorderIn,
     SettingsIn,
     SettingsOut,
@@ -209,18 +211,71 @@ def get_venue(db: Session = Depends(get_db)):
     return primary_venue(db)
 
 
+def _clean_venue_data(db: Session, v: WeddingVenue | None, data: dict) -> dict:
+    if "contacts" in data:
+        data["contacts"] = [c for c in data["contacts"] if c.get("name") or c.get("phone")]
+    if data.get("is_primary"):
+        q = db.query(WeddingVenue).filter(WeddingVenue.is_primary.is_(True))
+        if v is not None and v.id:
+            q = q.filter(WeddingVenue.id != v.id)
+        q.update({"is_primary": False})
+    return data
+
+
 @router.put("/venue", response_model=VenueOut, dependencies=[Admin])
 def put_venue(body: VenueIn, db: Session = Depends(get_db)):
     v = primary_venue(db)
     if not v:
         v = WeddingVenue(is_primary=True, contacts=[])
         db.add(v)
-    data = body.model_dump(exclude_unset=True)
-    if "contacts" in data:
-        data["contacts"] = [c for c in data["contacts"] if c.get("name") or c.get("phone")]
+    _apply(v, _clean_venue_data(db, v, body.model_dump(exclude_unset=True)))
+    db.commit()
+    return v
+
+
+@router.get("/venues", response_model=list[VenueOut], dependencies=[Admin])
+def list_venues(db: Session = Depends(get_db)):
+    return all_venues(db)
+
+
+@router.post("/venues", response_model=VenueOut, status_code=201, dependencies=[Admin])
+def create_venue(body: VenueIn, db: Session = Depends(get_db)):
+    has_primary = db.query(WeddingVenue).filter(WeddingVenue.is_primary.is_(True)).first()
+    v = WeddingVenue(contacts=[], is_primary=not has_primary)
+    data = _clean_venue_data(db, None, body.model_dump(exclude_unset=True))
+    db.add(v)
     _apply(v, data)
     db.commit()
     return v
+
+
+@router.put("/venues/{venue_id}", response_model=VenueOut, dependencies=[Admin])
+def update_venue(venue_id: int, body: VenueIn, db: Session = Depends(get_db)):
+    v = db.get(WeddingVenue, venue_id) or _404("Venue")
+    _apply(v, _clean_venue_data(db, v, body.model_dump(exclude_unset=True)))
+    db.commit()
+    return v
+
+
+@router.delete("/venues/{venue_id}", status_code=204, dependencies=[Admin])
+def delete_venue(venue_id: int, db: Session = Depends(get_db)):
+    v = db.get(WeddingVenue, venue_id) or _404("Venue")
+    was_primary = v.is_primary
+    db.delete(v)
+    db.flush()
+    if was_primary:
+        nxt = db.query(WeddingVenue).order_by(WeddingVenue.id).first()
+        if nxt:
+            nxt.is_primary = True
+    db.commit()
+
+
+@router.post("/resolve-map", dependencies=[Admin, Depends(rate_limit("resolve-map", 30, 600))])
+async def resolve_map(body: MapLinkIn):
+    coords = await run_in_threadpool(coords_from_link, body.url)
+    if not coords:
+        raise HTTPException(422, "Could not find a location in that link. Open the place in Google Maps, tap Share, and copy the link.")
+    return {"latitude": round(coords[0], 7), "longitude": round(coords[1], 7)}
 
 
 # ---------- events ----------

@@ -1,7 +1,7 @@
 import { toPng } from 'html-to-image'
 
-export async function downloadNode(node: HTMLElement, filename: string): Promise<void> {
-  const opts = { pixelRatio: 2, cacheBust: true, backgroundColor: '#fdf8ee' }
+export async function downloadNode(node: HTMLElement, filename: string, backgroundColor = '#fdf8ee'): Promise<void> {
+  const opts = { pixelRatio: 2, cacheBust: true, backgroundColor }
   let url: string
   try {
     url = await toPng(node, opts)

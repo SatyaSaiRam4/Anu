@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
-import { Kalasham } from './components/Ornaments'
+import Intro from './components/Intro'
+import { Atmosphere, Mandala } from './components/Lux'
 import Petals from './components/Petals'
-import WelcomeScreen from './components/WelcomeScreen'
 import { http } from './lib/api'
 import { LangProvider, useLang } from './lib/i18n'
 import { SiteProvider, useSite } from './lib/site'
@@ -17,10 +17,11 @@ const AdminPage = lazy(() => import('./admin/AdminPage'))
 function Splash() {
   const { t } = useLang()
   return (
-    <div className="paper flex h-dvh flex-col items-center justify-center gap-4 text-center">
-      <Kalasham className="h-20 animate-pulse" />
-      <p className="font-telugu text-lg text-gold-dark">శ్రీరస్తు శుభమస్తు అవిఘ్నమస్తు</p>
-      <p className="eyebrow">{t('loading')}</p>
+    <div className="relative flex h-dvh flex-col items-center justify-center gap-5 text-center">
+      <Atmosphere />
+      <Mandala className="animate-spin-slow size-24 text-gold/80" />
+      <p className="font-telugu text-lg text-gold-light">శ్రీరస్తు శుభమస్తు అవిఘ్నమస్తు</p>
+      <p className="eyebrow text-gold/70">{t('loading')}</p>
     </div>
   )
 }
@@ -29,10 +30,11 @@ function LoadError() {
   const { t } = useLang()
   const { reload } = useSite()
   return (
-    <div className="paper flex h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
-      <Kalasham className="h-20 opacity-70" />
-      <p className="max-w-sm text-lg text-ink/80">{t('loadError')}</p>
-      <button className="btn-primary" onClick={reload}>
+    <div className="relative flex h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
+      <Atmosphere />
+      <Mandala className="size-20 text-gold/50" />
+      <p className="max-w-sm text-lg text-pearl/80">{t('loadError')}</p>
+      <button className="btn-lux" onClick={reload}>
         {t('retry')}
       </button>
     </div>
@@ -80,8 +82,8 @@ function PublicSite() {
 
   return (
     <>
-      <Petals active={motion} density={welcomed ? 0.5 : 1} />
-      {!welcomed && <WelcomeScreen onDone={finishWelcome} />}
+      <Petals active={motion} density={welcomed ? 0.6 : 1} />
+      {!welcomed && <Intro onDone={finishWelcome} />}
       <Layout>
         <ScrollManager />
         <Routes>

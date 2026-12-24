@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-type Petal = {
+type P = {
   x: number
   y: number
   vx: number
@@ -8,22 +8,23 @@ type Petal = {
   r: number
   rot: number
   vr: number
-  sway: number
   phase: number
+  tw: number
   color: string
-  kind: 0 | 1
+  kind: 0 | 1 // 0 = gold mote, 1 = petal
   life: number
 }
 
-const COLORS = ['#e95d74', '#f08a24', '#f6b93b', '#c9303e', '#fff6e6', '#f4a3b4']
+const GOLD = ['#f6e2a6', '#d8b46a', '#fff1c9', '#e9cf8e']
+const PETAL = ['#d6336c', '#e0457b', '#c2255c', '#f06595', '#f6e2a6']
 
-/** Trigger a burst of petals from anywhere: window.dispatchEvent(new Event('pv:petals')) */
+/** Trigger a burst of petals + gold from anywhere. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function burstPetals() {
   window.dispatchEvent(new Event('pv:petals'))
 }
 
-/** Lightweight canvas petal shower. density: petals per 100k px² of viewport. */
+/** Floating gold dust (ambient) with rose-petal bursts on celebrations. */
 export default function Petals({ density = 1, active = true }: { density?: number; active?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -34,24 +35,38 @@ export default function Petals({ density = 1, active = true }: { density?: numbe
     let w = 0
     let h = 0
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const petals: Petal[] = []
+    const ps: P[] = []
     let raf = 0
     let last = performance.now()
     let hidden = false
 
-    const make = (burst = false): Petal => ({
-      x: burst ? w / 2 + (Math.random() - 0.5) * w * 0.4 : Math.random() * w,
-      y: burst ? h * 0.35 + (Math.random() - 0.5) * 60 : -20 - Math.random() * h * 0.5,
-      vx: burst ? (Math.random() - 0.5) * 9 : (Math.random() - 0.5) * 0.4,
-      vy: burst ? -Math.random() * 7 - 2 : 0.5 + Math.random() * 0.9,
-      r: 5 + Math.random() * 6,
-      rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.05,
-      sway: 0.4 + Math.random() * 1.2,
+    const mote = (): P => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: -0.08 - Math.random() * 0.22,
+      r: 0.6 + Math.random() * 1.8,
+      rot: 0,
+      vr: 0,
       phase: Math.random() * Math.PI * 2,
-      color: COLORS[(Math.random() * COLORS.length) | 0],
-      kind: Math.random() < 0.7 ? 0 : 1,
-      life: burst ? 1 : Infinity,
+      tw: 0.01 + Math.random() * 0.03,
+      color: GOLD[(Math.random() * GOLD.length) | 0],
+      kind: 0,
+      life: Infinity,
+    })
+    const petal = (gold: boolean): P => ({
+      x: w / 2 + (Math.random() - 0.5) * w * 0.5,
+      y: h * 0.42 + (Math.random() - 0.5) * 80,
+      vx: (Math.random() - 0.5) * 11,
+      vy: -Math.random() * 8 - 2,
+      r: gold ? 1.5 + Math.random() * 2 : 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.12,
+      phase: Math.random() * Math.PI * 2,
+      tw: 0.05,
+      color: gold ? GOLD[(Math.random() * GOLD.length) | 0] : PETAL[(Math.random() * PETAL.length) | 0],
+      kind: gold ? 0 : 1,
+      life: 1,
     })
 
     const resize = () => {
@@ -62,67 +77,69 @@ export default function Petals({ density = 1, active = true }: { density?: numbe
       canvas.style.width = `${w}px`
       canvas.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const target = Math.round(((w * h) / 100000) * 2.2 * density)
-      const ambient = petals.filter((p) => p.life === Infinity).length
-      for (let i = ambient; i < Math.min(target, 38); i++) petals.push(make())
-    }
-
-    const draw = (p: Petal) => {
-      ctx.save()
-      ctx.translate(p.x, p.y)
-      ctx.rotate(p.rot)
-      ctx.globalAlpha = Math.min(1, p.life) * 0.9
-      ctx.fillStyle = p.color
-      ctx.beginPath()
-      if (p.kind === 0) {
-        // rose petal: teardrop
-        ctx.moveTo(0, -p.r)
-        ctx.bezierCurveTo(p.r, -p.r * 0.6, p.r * 0.8, p.r * 0.8, 0, p.r)
-        ctx.bezierCurveTo(-p.r * 0.8, p.r * 0.8, -p.r, -p.r * 0.6, 0, -p.r)
-      } else {
-        // jasmine / small round petal
-        ctx.ellipse(0, 0, p.r * 0.55, p.r * 0.9, 0, 0, Math.PI * 2)
-      }
-      ctx.fill()
-      ctx.restore()
+      const target = Math.min(90, Math.round(((w * h) / 100000) * 5 * density))
+      const ambient = ps.filter((p) => p.life === Infinity).length
+      for (let i = ambient; i < target; i++) ps.push(mote())
     }
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 16.67, 3)
       last = now
       ctx.clearRect(0, 0, w, h)
-      for (let i = petals.length - 1; i >= 0; i--) {
-        const p = petals[i]
-        p.phase += 0.02 * dt
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i]
+        p.phase += p.tw * dt
         if (p.life !== Infinity) {
-          p.vy += 0.12 * dt
+          p.vy += 0.13 * dt
           p.vx *= 0.985
-          p.life -= 0.006 * dt
+          p.life -= 0.0055 * dt
           if (p.life <= 0) {
-            petals.splice(i, 1)
+            ps.splice(i, 1)
             continue
           }
         }
-        p.x += (p.vx + Math.sin(p.phase) * p.sway * 0.5) * dt
+        p.x += (p.vx + (p.kind ? Math.sin(p.phase) * 0.6 : Math.sin(p.phase) * 0.08)) * dt
         p.y += p.vy * dt
         p.rot += p.vr * dt
-        if (p.life === Infinity && p.y > h + 20) {
-          Object.assign(p, make(), { y: -20 })
+        if (p.life === Infinity && p.y < -10) Object.assign(p, mote(), { y: h + 10 })
+
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        if (p.kind === 0) {
+          const a = p.life === Infinity ? 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase)) : Math.min(1, p.life)
+          ctx.globalAlpha = a
+          ctx.fillStyle = p.color
+          ctx.shadowColor = p.color
+          ctx.shadowBlur = 8
+          ctx.beginPath()
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2)
+          ctx.fill()
+        } else {
+          ctx.rotate(p.rot)
+          ctx.globalAlpha = Math.min(1, p.life) * 0.92
+          ctx.fillStyle = p.color
+          ctx.beginPath()
+          ctx.moveTo(0, -p.r)
+          ctx.bezierCurveTo(p.r, -p.r * 0.6, p.r * 0.8, p.r * 0.8, 0, p.r)
+          ctx.bezierCurveTo(-p.r * 0.8, p.r * 0.8, -p.r, -p.r * 0.6, 0, -p.r)
+          ctx.fill()
         }
-        draw(p)
+        ctx.restore()
       }
       if (!hidden) raf = requestAnimationFrame(tick)
     }
 
     const onBurst = () => {
-      for (let i = 0; i < 70; i++) petals.push(make(true))
+      for (let i = 0; i < 60; i++) ps.push(petal(false))
+      for (let i = 0; i < 50; i++) ps.push(petal(true))
     }
     const onVis = () => {
       hidden = document.hidden
+      cancelAnimationFrame(raf)
       if (!hidden) {
         last = performance.now()
         raf = requestAnimationFrame(tick)
-      } else cancelAnimationFrame(raf)
+      }
     }
 
     resize()

@@ -1,0 +1,81 @@
+{
+  "_source": "Details transcribed from the family's invitation video (VID-20261224-WA0004). Edit here or in /admin.",
+  "settings": {
+    "site_title": "PelliVerse",
+    "site_tagline": "Yadla vari Pellisandadi",
+    "site_tagline_te": "యడ్ల వారి పెళ్లిసందడి",
+    "blessing_line_te": "శ్రీరస్తు శుభమస్తు అవిఘ్నమస్తు",
+    "wedding_date": "2026-12-29T00:00:00+05:30",
+    "muhurtham_at": "2026-12-30T03:01:00+05:30",
+    "muhurtham_label": "Tuesday night, 29 Dec 2026 · 3:01 AM",
+    "muhurtham_label_te": "29-12-2026, మంగళవారం రాత్రి గం|| 03:01 ని||లకు (తెల్లవారితే బుధవారం)",
+    "theme_primary": "#c2255c",
+    "theme_accent": "#d8b46a",
+    "share_title": "Naga Subrahmanyam weds Anusha · 29 December 2026",
+    "share_description": "యడ్ల వారి పెళ్లిసందడి — You are warmly invited. Open the invitation and send your blessings."
+  },
+  "couple": {
+    "groom_name": "Naga Subrahmanyam",
+    "groom_name_te": "నాగ సుబ్రహ్మణ్యం",
+    "groom_parents": "Sri Tammisetti Saibabu & Smt. Ramatulasi",
+    "groom_parents_te": "శ్రీ తమ్మిశెట్టి సాయిబాబు & శ్రీమతి రామతులసి",
+    "bride_name": "Anusha",
+    "bride_name_te": "అనూష",
+    "bride_parents": "Sri Yadla Nageswara Rao & Smt. Kumari",
+    "bride_parents_te": "శ్రీ యడ్ల నాగేశ్వరరావు & శ్రీమతి కుమారి"
+  },
+  "invitation": {
+    "heading": "Yadla vari Pellisandadi",
+    "heading_te": "యడ్ల వారి పెళ్లిసందడి",
+    "hosts": "Invited by\nSri Yadla Nageswara Rao & Smt. Kumari",
+    "hosts_te": "ఆహ్వానించు వారు\nశ్రీ యడ్ల నాగేశ్వరరావు & శ్రీమతి కుమారి",
+    "video_url": "/media/pelli-invitation.mp4",
+    "video_poster_url": "/media/invitation-poster.jpg"
+  },
+  "venues": [
+    {
+      "key": "vedika",
+      "is_primary": true,
+      "name": "Kalyana Vedika · Groom's Residence",
+      "name_te": "కళ్యాణవేదిక · వరుడి స్వగృహం",
+      "address": "Groom's residence, Undeswarapuram village",
+      "address_te": "ఉండేశ్వరపురం గ్రామంలో వరుడు స్వగృహము నందు",
+      "village": "Undeswarapuram"
+    },
+    {
+      "key": "vindu",
+      "is_primary": false,
+      "name": "Vindu · Our Residence",
+      "name_te": "విందు · మా స్వగృహం",
+      "address": "Our residence, Gopalapatnam",
+      "address_te": "గోపాలపట్నంలో మా స్వగృహం నందు",
+      "village": "Gopalapatnam"
+    }
+  ],
+  "events": [
+    {
+      "kind": "lunch",
+      "name": "Vindu · Wedding Feast",
+      "name_te": "విందు",
+      "starts_at": "2026-12-29T12:00:00+05:30",
+      "time_label": "Tuesday, 29 Dec 2026 · 12 noon",
+      "time_label_te": "29-12-2026, మధ్యాహ్నం గం|| 12",
+      "description": "At our residence in Gopalapatnam",
+      "description_te": "గోపాలపట్నంలో మా స్వగృహం నందు",
+      "venue": "vindu",
+      "sort_order": 1
+    },
+    {
+      "kind": "muhurtham",
+      "name": "Sumuhurtham",
+      "name_te": "సుముహూర్తం",
+      "starts_at": "2026-12-30T03:01:00+05:30",
+      "time_label": "Tuesday night, 29 Dec · 3:01 AM (early hours of Wednesday)",
+      "time_label_te": "29-12-2026, మంగళవారం రాత్రి గం|| 03:01 ని||లకు (తెల్లవారితే బుధవారం)",
+      "description": "Kalyana Vedika at the groom's residence, Undeswarapuram",
+      "description_te": "ఉండేశ్వరపురం గ్రామంలో వరుడు స్వగృహము నందు",
+      "venue": "vedika",
+      "sort_order": 2
+    }
+  ]
+}

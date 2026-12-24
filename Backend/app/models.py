@@ -136,6 +136,7 @@ class WeddingEvent(TimestampMixin, Base):
     starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     time_label: Mapped[str] = mapped_column(String(200), default="")
+    time_label_te: Mapped[str] = mapped_column(String(200), default="", server_default="")
     description: Mapped[str] = mapped_column(Text, default="")
     description_te: Mapped[str] = mapped_column(Text, default="")
     venue_id: Mapped[int | None] = mapped_column(

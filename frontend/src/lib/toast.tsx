@@ -35,14 +35,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, y: 8 }}
               className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur ${
                 t.kind === 'error'
-                  ? 'border-red-200 bg-red-50/95 text-red-900'
-                  : 'border-gold/40 bg-ivory/95 text-maroon-deep'
+                  ? 'border-rose/50 bg-[#24070f]/95 text-pearl'
+                  : 'border-gold/40 bg-night/95 text-pearl'
               }`}
             >
               {t.kind === 'error' ? (
-                <AlertCircle className="mt-0.5 size-5 shrink-0" />
+                <AlertCircle className="mt-0.5 size-5 shrink-0 text-rose" />
               ) : (
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-leaf" />
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-gold" />
               )}
               <span className="text-[0.98rem] leading-snug">{t.text}</span>
               <button

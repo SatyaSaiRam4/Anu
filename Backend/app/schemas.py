@@ -16,8 +16,9 @@ DEFAULT_SECTIONS = {k: True for k in SECTION_KEYS}
 
 
 def _url_ok(v: str) -> str:
-    if v and not (v.startswith("https://") or v.startswith("http://") or v.startswith("/api/media/")):
-        raise ValueError("Must be an http(s) URL")
+    # absolute http(s) URLs, or same-site paths such as /api/media/<id> or /media/invitation.mp4
+    if v and not (v.startswith(("https://", "http://")) or (v.startswith("/") and not v.startswith("//"))):
+        raise ValueError("Must be an http(s) URL or a site path")
     return v
 
 
@@ -122,6 +123,7 @@ class VenueOut(ORM):
     contacts: list[Contact]
     parking_info: str
     parking_info_te: str
+    is_primary: bool
 
 
 class EventOut(ORM):
@@ -132,6 +134,7 @@ class EventOut(ORM):
     starts_at: datetime | None
     ends_at: datetime | None
     time_label: str
+    time_label_te: str
     description: str
     description_te: str
     venue_id: int | None
@@ -193,6 +196,7 @@ class SiteOut(BaseModel):
     invitation: InvitationOut
     couple: CoupleOut
     venue: VenueOut | None
+    venues: list[VenueOut]
     events: list[EventOut]
 
 
@@ -320,6 +324,7 @@ class VenueIn(BaseModel):
     contacts: list[Contact] | None = Field(default=None, max_length=20)
     parking_info: Long | None = None
     parking_info_te: Long | None = None
+    is_primary: bool | None = None
 
     @field_validator("maps_url", "photo_url")
     @classmethod
@@ -334,6 +339,7 @@ class EventIn(BaseModel):
     starts_at: datetime | None = None
     ends_at: datetime | None = None
     time_label: Short = ""
+    time_label_te: Short = ""
     description: Long = ""
     description_te: Long = ""
     venue_id: int | None = None
@@ -358,6 +364,10 @@ class ReorderIn(BaseModel):
 
 class TokenIn(BaseModel):
     token: Annotated[str, StringConstraints(max_length=500)]
+
+
+class MapLinkIn(BaseModel):
+    url: Annotated[str, StringConstraints(max_length=2000, strip_whitespace=True)]
 
 
 class VisitIn(BaseModel):

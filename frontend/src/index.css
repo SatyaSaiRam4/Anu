@@ -1,28 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --pv-primary: #7a1f2b;
-  --pv-accent: #b8892c;
+  --pv-primary: #c2255c; /* bougainvillea rose */
+  --pv-accent: #d8b46a; /* antique gold */
 }
 
 @theme inline {
+  /* Dark luxury palette (public site) */
+  --color-night: #051417;
+  --color-night-2: #0a2127;
+  --color-night-3: #10303a;
+  --color-peacock: #13606e;
+  --color-teal: #2a9aa8;
+  --color-royal: #23338a;
+  --color-rose: var(--pv-primary);
+  --color-gold: var(--pv-accent);
+  --color-gold-light: color-mix(in oklab, var(--pv-accent) 50%, #fff6dc);
+  --color-gold-deep: color-mix(in oklab, var(--pv-accent) 68%, #3a2405);
+  --color-pearl: #f6eee0;
+
+  /* Light palette (admin, printable cards) */
   --color-ivory: #fdf8ee;
   --color-cream: #f6ecd8;
   --color-parchment: #efe0c2;
-  --color-maroon: var(--pv-primary);
-  --color-maroon-deep: color-mix(in oklab, var(--pv-primary) 62%, black);
-  --color-gold: var(--pv-accent);
-  --color-gold-light: color-mix(in oklab, var(--pv-accent) 55%, #fff3cf);
-  --color-gold-dark: color-mix(in oklab, var(--pv-accent) 70%, #3a2405);
-  --color-leaf: #2f5d34;
-  --color-marigold: #ef8a1c;
-  --color-ink: #3b2a22;
+  --color-maroon: #7a1f2b;
+  --color-maroon-deep: #4a0f18;
+  --color-gold-dark: color-mix(in oklab, var(--pv-accent) 62%, #3a2405);
+  --color-leaf: #2f6b3c;
+  --color-marigold: #e07b12;
+  --color-ink: #24201b;
 
-  --font-serif: "Cormorant Garamond", "Tiro Telugu", Georgia, serif;
-  --font-display: "Cinzel", "Ramaraja", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif Telugu", Georgia, serif;
+  --font-display: "Cinzel", "Noto Serif Telugu", Georgia, serif;
   --font-script: "Pinyon Script", "Ramaraja", cursive;
-  --font-telugu: "Tiro Telugu", "Ramaraja", serif;
-  --font-telugu-display: "Ramaraja", "Tiro Telugu", serif;
+  --font-telugu: "Noto Serif Telugu", "Tiro Telugu", serif;
+  --font-telugu-display: "Ramaraja", "Noto Serif Telugu", serif;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+
+  --animate-shimmer: shimmer 6s linear infinite;
+  --animate-spin-slow: spin 90s linear infinite;
+  --animate-spin-slower: spin 160s linear infinite reverse;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-glow: glow 9s ease-in-out infinite alternate;
+
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes glow {
+    0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+    100% { transform: translate3d(4%, -3%, 0) scale(1.15); opacity: 0.9; }
+  }
 }
 
 @layer base {
@@ -31,86 +66,143 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-ivory font-serif text-ink antialiased;
-    font-size: 1.075rem;
+    @apply bg-night font-serif text-pearl antialiased;
+    font-size: 1.08rem;
     text-rendering: optimizeLegibility;
   }
-  [lang="te"] body,
-  .te {
+  .te,
+  :lang(te) .te {
     font-family: var(--font-telugu);
-    line-height: 1.75;
+    line-height: 1.8;
+    letter-spacing: normal;
   }
   ::selection {
-    background: color-mix(in oklab, var(--pv-accent) 35%, transparent);
+    background: color-mix(in oklab, var(--pv-accent) 40%, transparent);
+    color: #fff;
   }
   :focus-visible {
     outline: 2px solid var(--pv-accent);
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   }
 }
 
-/* Paper texture: soft warm noise without images */
-@utility paper {
-  background-color: var(--color-ivory);
-  background-image:
-    radial-gradient(circle at 20% 10%, rgb(239 224 194 / 0.55), transparent 45%),
-    radial-gradient(circle at 85% 90%, rgb(239 224 194 / 0.45), transparent 40%);
+/* ---------- Luxury (dark) ---------- */
+
+@utility foil {
+  background-image: linear-gradient(
+    100deg,
+    #a8802f 0%,
+    #f6e2a6 18%,
+    #c99d45 34%,
+    #fff1c9 50%,
+    #b88a33 66%,
+    #f3dc9d 82%,
+    #a8802f 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
 }
-@utility gold-text {
-  color: var(--color-gold-dark);
+@utility foil-bg {
+  background-image: linear-gradient(110deg, #a8802f, #f6e2a6 25%, #c99d45 45%, #fff1c9 60%, #b88a33 80%, #e9cf8e);
+  background-size: 200% auto;
+  animation: var(--animate-shimmer);
 }
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-display text-[0.82rem] font-semibold tracking-[0.12em] uppercase transition duration-300 select-none disabled:cursor-not-allowed disabled:opacity-60;
+@utility glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  border: 1px solid color-mix(in oklab, var(--pv-accent) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -30px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
-@utility btn-primary {
-  @apply btn bg-maroon text-ivory shadow-[0_6px_20px_-8px_var(--pv-primary)] hover:bg-maroon-deep active:scale-[0.98];
-}
-@utility btn-gold {
-  @apply btn border border-gold-dark/30 bg-gold-light/70 text-maroon-deep hover:bg-gold-light active:scale-[0.98];
-}
-@utility btn-ghost {
-  @apply btn border border-maroon/25 text-maroon hover:border-maroon/50 hover:bg-maroon/5 active:scale-[0.98];
-}
-@utility field {
-  @apply w-full rounded-xl border border-gold/35 bg-white/70 px-4 py-3 text-[1.02rem] text-ink placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none;
-}
-@utility label {
-  @apply mb-1.5 block font-display text-[0.72rem] font-semibold tracking-[0.16em] text-maroon/80 uppercase;
-}
-@utility section-title {
-  @apply font-display text-[1.65rem] leading-tight font-semibold tracking-[0.06em] text-maroon sm:text-4xl;
+@utility hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--pv-accent) 75%, transparent), transparent);
 }
 @utility eyebrow {
-  @apply font-display text-[0.7rem] font-semibold tracking-[0.32em] text-gold-dark uppercase;
+  @apply font-display text-[0.68rem] font-medium tracking-[0.42em] text-gold uppercase;
+}
+@utility display {
+  @apply font-serif font-light tracking-[-0.01em];
+}
+@utility btn {
+  @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 font-display text-[0.74rem] font-medium tracking-[0.2em] uppercase transition duration-300 select-none disabled:cursor-not-allowed disabled:opacity-55;
+}
+@utility btn-lux {
+  @apply btn foil-bg text-night shadow-[0_10px_40px_-12px_rgb(216_180_106/0.75)] hover:shadow-[0_14px_50px_-10px_rgb(216_180_106/0.95)] active:scale-[0.97];
+}
+@utility btn-glass {
+  @apply btn border border-gold/40 bg-white/[0.04] text-gold-light backdrop-blur hover:border-gold/80 hover:bg-white/[0.08] active:scale-[0.97];
+}
+@utility btn-rose {
+  @apply btn bg-rose text-white shadow-[0_10px_40px_-14px_var(--pv-primary)] hover:brightness-110 active:scale-[0.97];
+}
+@utility field-dark {
+  @apply w-full rounded-2xl border border-gold/25 bg-white/[0.04] px-4 py-3.5 text-[1.05rem] text-pearl placeholder:text-pearl/35 transition focus:border-gold/70 focus:bg-white/[0.07] focus:outline-none;
+  color-scheme: dark;
+}
+@utility label-dark {
+  @apply mb-2 block font-display text-[0.66rem] tracking-[0.28em] text-gold/90 uppercase;
 }
 
-/* Gold double-line frame used around cards and photos */
-.temple-frame {
-  position: relative;
-  border: 1px solid color-mix(in oklab, var(--pv-accent) 55%, transparent);
-  box-shadow:
-    inset 0 0 0 5px var(--color-ivory),
-    inset 0 0 0 6px color-mix(in oklab, var(--pv-accent) 45%, transparent);
+/* ---------- Light (admin) ---------- */
+
+@utility paper {
+  background-color: #faf7f2;
+}
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#1f2a2e] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-black active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#e3cf9f] bg-[#fbf3df] px-4 py-2.5 text-sm font-medium text-[#6b4f12] transition hover:bg-[#f6e8c4] active:scale-[0.98] disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-medium text-[#1f2a2e] transition hover:border-black/25 active:scale-[0.98] disabled:opacity-50;
+}
+@utility field {
+  @apply w-full rounded-xl border border-black/12 bg-white px-3.5 py-2.5 font-sans text-[0.97rem] text-ink placeholder:text-black/35 transition focus:border-[#b8892c] focus:ring-4 focus:ring-[#d8b46a]/20 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block font-sans text-[0.8rem] font-semibold text-[#3d3a35];
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-/* Telugu: letter-spacing and uppercase break conjunct glyph clusters */
-html[lang="te"] :is(.eyebrow, .label, .btn, .btn-primary, .btn-gold, .btn-ghost, .section-title) {
-  letter-spacing: 0.01em;
+/* Telugu: letter-spacing & uppercase break conjunct glyph clusters */
+html[lang="te"] :is(.eyebrow, .label-dark, .btn, .btn-lux, .btn-glass, .btn-rose) {
+  letter-spacing: 0.02em;
   text-transform: none;
 }
-.te,
-:lang(te) .te {
-  letter-spacing: normal;
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Leaflet dark map polish */
+.leaflet-container { background: #071b20; font-family: var(--font-sans); }
+.lux-map .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(0.82) contrast(0.92) saturate(0.55) sepia(0.12); }
+.lux-map .leaflet-control-attribution { background: rgb(5 20 23 / 0.7); color: rgb(246 238 224 / 0.6); font-size: 10px; }
+.lux-map .leaflet-control-attribution a { color: rgb(216 180 106 / 0.8); }
+.lux-map .leaflet-bar a { background: #0a2127; color: #d8b46a; border-color: rgb(216 180 106 / 0.3); }
+.pv-pin { filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5)); }
+.pv-me { width: 18px; height: 18px; border-radius: 9999px; background: #4fc3f7; border: 3px solid #fff; box-shadow: 0 0 0 0 rgb(79 195 247 / 0.6); animation: pv-pulse 2s infinite; }
+@keyframes pv-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(79 195 247 / 0.55); }
+  70% { box-shadow: 0 0 0 18px rgb(79 195 247 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(79 195 247 / 0); }
 }

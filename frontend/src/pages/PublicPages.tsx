@@ -1,7 +1,7 @@
 import CoupleSection from '../components/CoupleSection'
 import EventsSection from '../components/EventsSection'
 import GallerySection from '../components/GallerySection'
-import Hero from '../components/Hero'
+import Hero, { Marquee } from '../components/Hero'
 import InvitationSection from '../components/InvitationSection'
 import VenueSection from '../components/VenueSection'
 import WishesSection from '../components/WishesSection'
@@ -17,12 +17,13 @@ export function HomePage() {
       {sections.events && <EventsSection />}
       {sections.venue && <VenueSection />}
       {sections.gallery && <GallerySection />}
+      <Marquee />
       {sections.wishes && <WishesSection />}
     </>
   )
 }
 
-const Spacer = () => <div className="h-16" />
+const Spacer = () => <div className="h-20" />
 
 export function InvitationPage() {
   const { sections } = useSiteData().settings
@@ -31,6 +32,7 @@ export function InvitationPage() {
       <Spacer />
       <InvitationSection full />
       {sections.events && <EventsSection />}
+      {sections.venue && <VenueSection />}
     </>
   )
 }
@@ -57,7 +59,7 @@ export function LocationPage() {
   return (
     <>
       <Spacer />
-      <VenueSection full />
+      <VenueSection />
     </>
   )
 }

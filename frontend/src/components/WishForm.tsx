@@ -7,7 +7,7 @@ import { useLang } from '../lib/i18n'
 import { useToast } from '../lib/toast'
 import { compressImage, hasTelugu, nativeShare, siteUrl, whatsappShare } from '../lib/utils'
 import BlessingCard from './BlessingCard'
-import { Lotus, OrnateCard } from './Ornaments'
+import { GlassCard, Mandala } from './Lux'
 import { burstPetals } from './Petals'
 
 interface Done {
@@ -80,70 +80,70 @@ export default function WishForm() {
     <AnimatePresence mode="wait">
       {done ? (
         <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-xl text-center">
-          <Lotus className="mx-auto w-24" tone="pink" />
-          <h3 className="mt-3 font-script text-5xl text-maroon">{t('thankYou')}</h3>
-          {done.status !== 'approved' && <p className="mt-2 text-ink/70">{t('pendingNote')}</p>}
+          <Mandala className="animate-spin-slow mx-auto size-24 text-gold" />
+          <h3 className="foil mt-4 font-script text-5xl">{t('thankYou')}</h3>
+          {done.status !== 'approved' && <p className="mt-2 text-pearl/65">{t('pendingNote')}</p>}
           <div className="mt-6 flex justify-center overflow-x-auto">
             <div className="shadow-2xl">
               <BlessingCard ref={cardRef} {...done} />
             </div>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button className="btn-primary" onClick={() => cardRef.current && downloadNode(cardRef.current, `blessing-${done.name.replace(/\s+/g, '-').toLowerCase()}.png`)}>
+            <button className="btn-lux" onClick={() => cardRef.current && downloadNode(cardRef.current, `blessing-${done.name.replace(/\s+/g, '-').toLowerCase()}.png`)}>
               <Download className="size-4" /> {t('downloadCard')}
             </button>
-            <button className="btn-gold" onClick={share}>
+            <button className="btn-glass" onClick={share}>
               <Share2 className="size-4" /> {t('shareWhatsApp')}
             </button>
           </div>
-          <button className="mt-4 text-maroon underline underline-offset-4" onClick={reset}>
+          <button className="mt-5 text-gold-light underline underline-offset-4" onClick={reset}>
             {t('blessAgain')}
           </button>
         </motion.div>
       ) : (
         <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <OrnateCard className="mx-auto max-w-xl">
+          <GlassCard className="mx-auto max-w-xl">
             <form onSubmit={submit} className="grid gap-4">
               <div>
-                <label className="label" htmlFor="w-name">{t('yourName')} *</label>
-                <input id="w-name" className="field" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                <label className="label-dark" htmlFor="w-name">{t('yourName')} *</label>
+                <input id="w-name" className="field-dark" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </div>
               <div>
-                <label className="label" htmlFor="w-rel">{t('relationship')}</label>
-                <input id="w-rel" className="field" maxLength={120} value={relationship} onChange={(e) => setRelationship(e.target.value)} placeholder={t('relationshipPh')} />
+                <label className="label-dark" htmlFor="w-rel">{t('relationship')}</label>
+                <input id="w-rel" className="field-dark" maxLength={120} value={relationship} onChange={(e) => setRelationship(e.target.value)} placeholder={t('relationshipPh')} />
               </div>
               <div>
-                <label className="label" htmlFor="w-msg">{t('yourBlessing')} *</label>
+                <label className="label-dark" htmlFor="w-msg">{t('yourBlessing')} *</label>
                 <textarea
                   id="w-msg"
-                  className={`field min-h-36 resize-y ${hasTelugu(message) ? 'te' : ''}`}
+                  className={`field-dark min-h-36 resize-y ${hasTelugu(message) ? 'te' : ''}`}
                   required
                   maxLength={2000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={t('blessingPh')}
                 />
-                <p className="mt-1 text-right text-xs text-ink/45">{message.length}/2000</p>
+                <p className="mt-1 text-right text-xs text-pearl/35">{message.length}/2000</p>
               </div>
               {/* honeypot (hidden from humans) */}
               <input tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="website" />
 
               <div>
-                <p className="label">{t('addPhoto')}</p>
+                <p className="label-dark">{t('addPhoto')}</p>
                 {preview ? (
                   <div className="flex items-center gap-4">
-                    <img src={preview} alt="" className="size-24 rounded-2xl object-cover ring-2 ring-gold/50" />
-                    <button type="button" onClick={() => setPhoto(null)} className="btn-ghost px-3 py-2">
+                    <img src={preview} alt="" className="size-24 rounded-2xl object-cover ring-2 ring-gold/60" />
+                    <button type="button" onClick={() => setPhoto(null)} className="btn-glass px-4 py-2">
                       <X className="size-4" /> Remove
                     </button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="btn-ghost cursor-pointer px-3 py-3.5 text-[0.7rem] tracking-[0.08em]">
+                    <label className="btn-glass cursor-pointer px-3 py-3.5 text-[0.66rem] tracking-[0.1em]">
                       <Camera className="size-4" /> {t('takePhoto')}
                       <input type="file" accept="image/*" capture="user" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
                     </label>
-                    <label className="btn-ghost cursor-pointer px-3 py-3.5 text-[0.7rem] tracking-[0.08em]">
+                    <label className="btn-glass cursor-pointer px-3 py-3.5 text-[0.66rem] tracking-[0.1em]">
                       <ImagePlus className="size-4" /> {t('choosePhoto')}
                       <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
                     </label>
@@ -152,17 +152,17 @@ export default function WishForm() {
               </div>
 
               {progress !== null && photo && (
-                <div className="h-1.5 overflow-hidden rounded-full bg-gold/20" role="progressbar" aria-valuenow={progress}>
-                  <div className="h-full bg-maroon transition-all" style={{ width: `${progress}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={progress}>
+                  <div className="foil-bg h-full transition-all" style={{ width: `${progress}%` }} />
                 </div>
               )}
 
-              <button type="submit" className="btn-primary mt-1 py-3.5 text-sm" disabled={progress !== null || !name.trim() || !message.trim()}>
+              <button type="submit" className="btn-rose mt-2 py-4" disabled={progress !== null || !name.trim() || !message.trim()}>
                 {progress !== null ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
                 {progress !== null ? t('sending') : t('submitBlessing')}
               </button>
             </form>
-          </OrnateCard>
+          </GlassCard>
         </motion.div>
       )}
     </AnimatePresence>

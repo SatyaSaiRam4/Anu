@@ -2,8 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Maximize, Minimize } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CoupleIllustration } from '../components/Illustrations'
-import { Divider, Lotus, TempleBorder, Thoranam } from '../components/Ornaments'
+import { Atmosphere, Bougainvillea, Lantern, LuxDivider, Mandala, PeacockFeather } from '../components/Lux'
 import Petals from '../components/Petals'
 import WishCard from '../components/WishCard'
 import { useSiteData } from '../lib/site'
@@ -45,7 +44,7 @@ export default function LivePage() {
   }, [restartTimer])
 
   useEffect(() => {
-    QRCode.toDataURL(siteUrl('/wishes#bless'), { margin: 1, width: 360, color: { dark: '#4a0f18', light: '#fdf8ee' } }).then(setQr)
+    QRCode.toDataURL(siteUrl('/wishes#bless'), { margin: 1, width: 360, color: { dark: '#051417', light: '#f6eee0' } }).then(setQr)
   }, [])
 
   // Featured wishes appear twice as often.
@@ -65,74 +64,95 @@ export default function LivePage() {
   const names = [couple.groom_name, couple.bride_name].filter(Boolean)
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,var(--color-maroon),var(--color-maroon-deep)_70%)] text-ivory">
-      <Petals density={0.6} active={settings.animations_enabled} />
-      <Thoranam className="relative z-10 shrink-0" />
-      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-8 px-[4vw] pb-[3vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
-        {/* left: couple + counter + QR */}
+    <div className="relative flex h-dvh flex-col overflow-hidden text-pearl">
+      <Atmosphere />
+      <Petals density={0.7} active={settings.animations_enabled} />
+      <Mandala className="animate-spin-slower pointer-events-none absolute top-1/2 left-1/2 size-[140vmin] -translate-x-1/2 -translate-y-1/2 text-gold/[0.06]" />
+      <Bougainvillea className="pointer-events-none absolute -top-6 -left-10 w-[22vw] min-w-48" />
+      <Bougainvillea className="pointer-events-none absolute -top-6 -right-10 w-[20vw] min-w-44 -scale-x-100" />
+      <PeacockFeather className="pointer-events-none absolute -bottom-16 -left-8 h-[45vh] rotate-[18deg] opacity-60" />
+      <Lantern className="pointer-events-none absolute top-0 left-[30%] hidden w-10 lg:block" />
+      <Lantern className="pointer-events-none absolute top-0 right-[26%] hidden w-10 lg:block" />
+
+      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-[3vw] px-[4vw] pt-[8vh] pb-[4vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
+        {/* left: couple + counter */}
         <aside className="hidden flex-col items-center justify-center text-center lg:flex">
-          <div className="relative w-[min(20vw,300px,30vh)]">
-            <div className="absolute -inset-2 rounded-t-[999px] rounded-b-2xl border border-gold-light/50" />
-            <div className="aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-xl bg-cream">
-              {photo ? <img src={photo} alt="" className="size-full object-cover" /> : <CoupleIllustration className="size-full" />}
+          <div className="relative w-[min(18vw,280px,30vh)]">
+            <div className="absolute -inset-2.5 rounded-t-full rounded-b-3xl border border-gold/50" />
+            <div className="relative aspect-[3/4] overflow-hidden rounded-t-full rounded-b-2xl bg-gradient-to-b from-peacock/60 to-night-2">
+              {photo ? (
+                <img src={photo} alt="" className="size-full object-cover" />
+              ) : (
+                <div className="flex size-full items-center justify-center">
+                  <Mandala className="animate-spin-slow absolute size-[140%] text-gold/15" />
+                  <span className="foil relative font-script text-[min(7vw,12vh)] leading-none">
+                    {names[0]?.trim()[0]} <span className="font-serif font-light italic">&amp;</span> {names[1]?.trim()[0]}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
-          <p className="mt-[2.5vh] font-script text-[clamp(2rem,min(3.4vw,6vh),4.2rem)] leading-tight text-gold-light">
-            {names.length === 2 ? `${names[0]} & ${names[1]}` : settings.site_title}
+          <p className="foil mt-[3vh] font-script text-[clamp(2rem,min(3.2vw,6vh),4.4rem)] leading-tight">
+            {names.length === 2 ? (
+              <>
+                {names[0].split(' ')[0]} <span className="font-serif font-light italic">&amp;</span> {names[1].split(' ')[0]}
+              </>
+            ) : (
+              settings.site_title
+            )}
           </p>
-          <p className="font-telugu text-lg text-gold-light/80">{settings.blessing_line_te}</p>
-          <Divider className="my-[2vh]" tone="ivory" />
-          <p className="font-display text-[clamp(2.4rem,min(5vw,9vh),5.5rem)] leading-none font-semibold text-ivory tabular-nums">{total}</p>
-          <p className="mt-1 font-display text-sm tracking-[0.3em] text-gold-light/80 uppercase">blessings received</p>
+          <p className="font-telugu text-lg text-gold-light/80">{settings.site_tagline_te || settings.blessing_line_te}</p>
+          <LuxDivider className="my-[2.5vh]" />
+          <p className="foil display text-[clamp(3rem,min(6vw,11vh),7rem)] leading-none tabular-nums">{total}</p>
+          <p className="mt-2 font-display text-xs tracking-[0.4em] text-gold-light/80 uppercase">blessings received</p>
         </aside>
 
         {/* right: rotating wish */}
         <main className="flex min-h-0 flex-col justify-center gap-[3vh]">
-          <div className="mb-6 text-center lg:hidden">
-            <p className="font-script text-5xl text-gold-light">{names.join(' & ')}</p>
-            <p className="font-display text-xl">{total} blessings</p>
+          <div className="mb-4 text-center lg:hidden">
+            <p className="foil font-script text-5xl">{names.map((n) => n.split(' ')[0]).join(' · ')}</p>
+            <p className="font-display text-lg tracking-[0.2em]">{total} blessings</p>
           </div>
           <AnimatePresence mode="wait">
             {current ? (
               <motion.div
                 key={`${current.id}-${isNew ? 'new' : tick}`}
-                initial={{ opacity: 0, y: 40, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -30 }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 50, scale: 0.96, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -40, filter: 'blur(8px)' }}
+                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
                 className="relative min-h-0"
               >
                 {isNew && (
-                  <span className="absolute -top-5 left-8 z-10 rounded-full bg-gold-light px-4 py-1.5 font-display text-sm tracking-[0.2em] text-maroon-deep uppercase shadow-lg">
+                  <span className="foil-bg absolute -top-5 left-10 z-10 rounded-full px-5 py-1.5 font-display text-sm tracking-[0.25em] text-night uppercase shadow-lg">
                     ✨ New blessing
                   </span>
                 )}
-                <WishCard wish={current} large className="text-ink shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)]" />
+                <WishCard wish={current} large />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-                <Lotus className="mx-auto w-40" />
-                <p className="mt-6 font-script text-6xl text-gold-light">Send the first blessing!</p>
+                <Mandala className="animate-spin-slow mx-auto size-40 text-gold/70" />
+                <p className="foil mt-6 font-script text-6xl">Send the first blessing!</p>
                 <p className="mt-2 font-telugu text-2xl text-gold-light/80">మొదటి ఆశీర్వాదం మీదే కావాలి</p>
               </motion.div>
             )}
           </AnimatePresence>
           {qr && (
-            <div className="flex items-center gap-4 self-end rounded-2xl border border-gold-light/40 bg-maroon-deep/80 p-3 pr-5 backdrop-blur">
-              <img src={qr} alt="QR code to send blessings" className="size-[clamp(5rem,min(9vw,16vh),10rem)] rounded-lg" />
-              <div className="max-w-44">
-                <p className="font-display text-sm tracking-[0.15em] text-gold-light uppercase">Scan to bless</p>
-                <p className="font-telugu text-ivory/80">స్కాన్ చేసి ఆశీర్వదించండి</p>
+            <div className="glass flex items-center gap-5 self-end rounded-3xl p-3 pr-6">
+              <img src={qr} alt="QR code to send blessings" className="size-[clamp(5rem,min(9vw,16vh),10rem)] rounded-xl" />
+              <div className="max-w-48">
+                <p className="font-display text-sm tracking-[0.25em] text-gold-light uppercase">Scan to bless</p>
+                <p className="mt-1 font-telugu text-pearl/75">స్కాన్ చేసి ఆశీర్వదించండి</p>
               </div>
             </div>
           )}
         </main>
       </div>
 
-      <TempleBorder className="absolute inset-x-0 bottom-0 z-10 text-gold/40" />
-      <div className="absolute top-24 right-4 z-20 flex items-center gap-2">
-        <span className={`size-2.5 rounded-full ${live ? 'bg-green-400' : 'bg-red-400'}`} title={live ? 'Live' : 'Reconnecting'} />
-        <button onClick={toggleFull} className="rounded-full bg-black/25 p-2.5 text-ivory/70 hover:text-ivory" aria-label="Toggle full screen">
+      <div className="absolute top-5 right-5 z-20 flex items-center gap-2">
+        <span className={`size-2.5 rounded-full ${live ? 'bg-emerald-400' : 'bg-red-400'}`} title={live ? 'Live' : 'Reconnecting'} />
+        <button onClick={toggleFull} className="rounded-full p-2.5 text-pearl/50 hover:text-pearl" aria-label="Toggle full screen">
           {isFull ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
         </button>
       </div>

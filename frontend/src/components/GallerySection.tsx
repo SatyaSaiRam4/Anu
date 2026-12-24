@@ -9,7 +9,7 @@ import type { Category, GalleryImage } from '../lib/types'
 import { cn } from '../lib/utils'
 import GuestUploadForm from './GuestUploadForm'
 import Lightbox from './Lightbox'
-import { SectionHeading } from './Ornaments'
+import { LuxHeading } from './Lux'
 import Reveal from './Reveal'
 
 interface GalleryData {
@@ -19,7 +19,7 @@ interface GalleryData {
 }
 
 export default function GallerySection({ full = false }: { full?: boolean }) {
-  const { t, pick } = useLang()
+  const { t, pick, lang } = useLang()
   const { settings } = useSiteData()
   const [data, setData] = useState<GalleryData | null>(null)
   const [cat, setCat] = useState<number | 'all'>('all')
@@ -44,8 +44,8 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
   const uploadsOpen = settings.guest_uploads_enabled && settings.sections.guest_uploads
 
   return (
-    <section className="relative px-4 py-16 sm:py-24" id="gallery">
-      <SectionHeading eyebrow={t('gallery')} title={t('gallery')} subtitle="జ్ఞాపకాల చిత్రమాలిక" />
+    <section className="relative px-4 py-24 sm:py-32" id="gallery">
+      <LuxHeading eyebrow={t('gallery')} title={lang === 'te' ? 'జ్ఞాపకాలు' : 'Moments & Memories'} te={lang === 'te' ? undefined : 'జ్ఞాపకాల చిత్రమాలిక'} />
 
       {full && usedCats.length > 1 && (
         <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:justify-center" role="tablist">
@@ -57,7 +57,7 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
               onClick={() => setCat(c.id)}
               className={cn(
                 'shrink-0 rounded-full border px-4 py-2 font-display text-xs tracking-[0.12em] uppercase transition',
-                cat === c.id ? 'border-maroon bg-maroon text-ivory' : 'border-gold/40 text-maroon hover:border-gold',
+                cat === c.id ? 'foil-bg border-transparent text-night' : 'border-gold/30 text-gold-light/80 hover:border-gold',
               )}
             >
               {c.label}
@@ -69,16 +69,16 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
       {!data ? (
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-cream" />
+            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-white/5" />
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <p className="text-center text-lg text-ink/65 italic">{t('noPhotos')}</p>
+        <p className="text-center text-lg text-pearl/55 italic">{t('noPhotos')}</p>
       ) : (
         <div className="mx-auto max-w-6xl columns-2 gap-3 sm:columns-3 lg:columns-4">
           {visible.map((img, i) => (
             <Reveal key={img.id} delay={(i % 4) * 0.05} y={16} className="mb-3 break-inside-avoid">
-              <button onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-xl bg-cream" aria-label={img.caption || `Open photo ${i + 1}`}>
+              <button onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-2xl bg-night-2" aria-label={img.caption || `Open photo ${i + 1}`}>
                 <img
                   src={img.thumb_url || img.url}
                   alt={img.caption || ''}
@@ -86,9 +86,9 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
                   decoding="async"
                   width={img.width ?? undefined}
                   height={img.height ?? undefined}
-                  className="h-auto w-full transition duration-700 group-hover:scale-105"
+                  className="h-auto w-full transition duration-[1.2s] group-hover:scale-110"
                 />
-                <span className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gold/30 ring-inset" />
+                <span className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-night/60 to-transparent opacity-0 ring-1 ring-gold/25 transition duration-500 ring-inset group-hover:opacity-100" />
               </button>
             </Reveal>
           ))}
@@ -97,7 +97,7 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
 
       {!full && data && data.images.length > 0 && (
         <div className="mt-8 text-center">
-          <Link to="/gallery" className="btn-ghost">
+          <Link to="/gallery" className="btn-glass">
             <Images className="size-4" /> {t('seeAll')} ({data.images.length})
           </Link>
         </div>

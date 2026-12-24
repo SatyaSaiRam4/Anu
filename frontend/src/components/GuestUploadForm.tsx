@@ -45,26 +45,26 @@ export default function GuestUploadForm({ categories }: { categories: Category[]
   }
 
   return (
-    <form onSubmit={submit} className="temple-frame mx-auto max-w-2xl rounded-[1.4rem] bg-ivory/90 p-6 sm:p-8">
-      <h3 className="font-display text-xl tracking-wide text-maroon">{t('sharePhotos')}</h3>
-      <p className="mt-1 text-ink/70">{t('sharePhotosNote')}</p>
+    <form onSubmit={submit} className="glass mx-auto max-w-2xl rounded-[2rem] p-6 sm:p-9">
+      <h3 className="display foil text-3xl">{t('sharePhotos')}</h3>
+      <p className="mt-2 text-pearl/65">{t('sharePhotosNote')}</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="gu-name">{t('yourName')}</label>
-          <input id="gu-name" className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
+          <label className="label-dark" htmlFor="gu-name">{t('yourName')}</label>
+          <input id="gu-name" className="field-dark" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
         </div>
         <div>
-          <label className="label" htmlFor="gu-cat">{t('category')}</label>
-          <select id="gu-cat" className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <label className="label-dark" htmlFor="gu-cat">{t('category')}</label>
+          <select id="gu-cat" className="field-dark" value={category} onChange={(e) => setCategory(e.target.value)}>
             {categories.map((c) => (
-              <option key={c.id} value={c.slug}>{pick(c.name, c.name_te)}</option>
+              <option key={c.id} value={c.slug} className="bg-night">{pick(c.name, c.name_te)}</option>
             ))}
           </select>
         </div>
       </div>
 
-      <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gold/45 bg-white/40 px-4 py-7 text-center text-maroon transition hover:border-gold hover:bg-white/70">
-        <ImagePlus className="size-8 text-gold-dark" />
+      <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gold/40 bg-white/[0.03] px-4 py-8 text-center text-gold-light transition hover:border-gold hover:bg-white/[0.06]">
+        <ImagePlus className="size-8 text-gold" />
         <span className="font-display text-sm tracking-[0.1em]">{t('choosePhoto')} · max 10</span>
         <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = '' }} />
       </label>
@@ -83,12 +83,12 @@ export default function GuestUploadForm({ categories }: { categories: Category[]
       )}
 
       {progress !== null && (
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-gold/20" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-maroon transition-all" style={{ width: `${progress}%` }} />
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full foil-bg rounded-full transition-all" style={{ width: `${progress}%` }} />
         </div>
       )}
 
-      <button type="submit" disabled={!files.length || progress !== null} className="btn-primary mt-5 w-full sm:w-auto">
+      <button type="submit" disabled={!files.length || progress !== null} className="btn-lux mt-6 w-full sm:w-auto">
         <Upload className="size-4" /> {progress !== null ? `${progress}%` : `${t('uploadPhotos')}${files.length ? ` (${files.length})` : ''}`}
       </button>
     </form>

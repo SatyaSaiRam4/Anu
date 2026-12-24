@@ -56,6 +56,10 @@ def primary_venue(db: Session) -> WeddingVenue | None:
     )
 
 
+def all_venues(db: Session) -> list[WeddingVenue]:
+    return db.query(WeddingVenue).order_by(WeddingVenue.is_primary.desc(), WeddingVenue.id).all()
+
+
 def approved_count(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(GuestWish).where(GuestWish.status == "approved")) or 0
 
@@ -72,6 +76,7 @@ def site(db: Session = Depends(get_db)):
         invitation=InvitationOut.model_validate(db.get(Invitation, 1)),
         couple=CoupleOut.model_validate(db.get(CoupleDetails, 1)),
         venue=VenueOut.model_validate(v) if (v := primary_venue(db)) else None,
+        venues=[VenueOut.model_validate(x) for x in all_venues(db)],
         events=[EventOut.model_validate(e) for e in _events(db)],
     )
 
@@ -105,6 +110,11 @@ def events(db: Session = Depends(get_db)):
 @router.get("/venue", response_model=VenueOut | None)
 def venue(db: Session = Depends(get_db)):
     return primary_venue(db)
+
+
+@router.get("/venues", response_model=list[VenueOut])
+def venues(db: Session = Depends(get_db)):
+    return all_venues(db)
 
 
 @router.get("/gallery")
