@@ -1,111 +1,116 @@
+@import "tailwindcss";
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --pv-primary: #7a1f2b;
+  --pv-accent: #b8892c;
+}
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme inline {
+  --color-ivory: #fdf8ee;
+  --color-cream: #f6ecd8;
+  --color-parchment: #efe0c2;
+  --color-maroon: var(--pv-primary);
+  --color-maroon-deep: color-mix(in oklab, var(--pv-primary) 62%, black);
+  --color-gold: var(--pv-accent);
+  --color-gold-light: color-mix(in oklab, var(--pv-accent) 55%, #fff3cf);
+  --color-gold-dark: color-mix(in oklab, var(--pv-accent) 70%, #3a2405);
+  --color-leaf: #2f5d34;
+  --color-marigold: #ef8a1c;
+  --color-ink: #3b2a22;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-serif: "Cormorant Garamond", "Tiro Telugu", Georgia, serif;
+  --font-display: "Cinzel", "Ramaraja", Georgia, serif;
+  --font-script: "Pinyon Script", "Ramaraja", cursive;
+  --font-telugu: "Tiro Telugu", "Ramaraja", serif;
+  --font-telugu-display: "Ramaraja", "Tiro Telugu", serif;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ivory font-serif text-ink antialiased;
+    font-size: 1.075rem;
+    text-rendering: optimizeLegibility;
+  }
+  [lang="te"] body,
+  .te {
+    font-family: var(--font-telugu);
+    line-height: 1.75;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--pv-accent) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--pv-accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Paper texture: soft warm noise without images */
+@utility paper {
+  background-color: var(--color-ivory);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgb(239 224 194 / 0.55), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgb(239 224 194 / 0.45), transparent 40%);
+}
+@utility gold-text {
+  color: var(--color-gold-dark);
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-display text-[0.82rem] font-semibold tracking-[0.12em] uppercase transition duration-300 select-none disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-maroon text-ivory shadow-[0_6px_20px_-8px_var(--pv-primary)] hover:bg-maroon-deep active:scale-[0.98];
+}
+@utility btn-gold {
+  @apply btn border border-gold-dark/30 bg-gold-light/70 text-maroon-deep hover:bg-gold-light active:scale-[0.98];
+}
+@utility btn-ghost {
+  @apply btn border border-maroon/25 text-maroon hover:border-maroon/50 hover:bg-maroon/5 active:scale-[0.98];
+}
+@utility field {
+  @apply w-full rounded-xl border border-gold/35 bg-white/70 px-4 py-3 text-[1.02rem] text-ink placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block font-display text-[0.72rem] font-semibold tracking-[0.16em] text-maroon/80 uppercase;
+}
+@utility section-title {
+  @apply font-display text-[1.65rem] leading-tight font-semibold tracking-[0.06em] text-maroon sm:text-4xl;
+}
+@utility eyebrow {
+  @apply font-display text-[0.7rem] font-semibold tracking-[0.32em] text-gold-dark uppercase;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+/* Gold double-line frame used around cards and photos */
+.temple-frame {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--pv-accent) 55%, transparent);
+  box-shadow:
+    inset 0 0 0 5px var(--color-ivory),
+    inset 0 0 0 6px color-mix(in oklab, var(--pv-accent) 45%, transparent);
 }
 
-body {
-  margin: 0;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+/* Telugu: letter-spacing and uppercase break conjunct glyph clusters */
+html[lang="te"] :is(.eyebrow, .label, .btn, .btn-primary, .btn-gold, .btn-ghost, .section-title) {
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.te,
+:lang(te) .te {
+  letter-spacing: normal;
 }

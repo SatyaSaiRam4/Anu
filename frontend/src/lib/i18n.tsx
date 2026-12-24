@@ -1,0 +1,136 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+
+export type Lang = 'en' | 'te'
+
+const dict = {
+  openInvitation: ['Open Wedding Invitation', 'ఆహ్వాన పత్రికను తెరవండి'],
+  skip: ['Skip', 'దాటవేయండి'],
+  youAreInvited: ['You are cordially invited', 'మీకు సాదర ఆహ్వానం'],
+  weddsCelebration: ['to celebrate the wedding of', 'వివాహ మహోత్సవానికి'],
+  viewInvitation: ['View Invitation', 'ఆహ్వానం చూడండి'],
+  getDirections: ['Get Directions', 'దారి చూపండి'],
+  sendBlessings: ['Send Blessings', 'ఆశీర్వదించండి'],
+  countdownTitle: ['Counting down to the Muhurtham', 'ముహూర్తానికి మిగిలిన సమయం'],
+  countdownTitleDay: ['Counting down to the wedding day', 'వివాహ దినానికి మిగిలిన సమయం'],
+  days: ['Days', 'రోజులు'],
+  hours: ['Hours', 'గంటలు'],
+  minutes: ['Minutes', 'నిమిషాలు'],
+  seconds: ['Seconds', 'సెకన్లు'],
+  married: ['Happily married!', 'వివాహం శుభప్రదంగా జరిగింది!'],
+  home: ['Home', 'ముఖపుట'],
+  invitation: ['Invitation', 'ఆహ్వానం'],
+  couple: ['The Couple', 'వధూవరులు'],
+  events: ['Celebrations', 'వేడుకలు'],
+  location: ['Venue', 'వేదిక'],
+  gallery: ['Gallery', 'చిత్రమాలిక'],
+  wishes: ['Blessings', 'ఆశీస్సులు'],
+  muhurtham: ['Muhurtham', 'ముహూర్తం'],
+  weddingDate: ['Wedding Date', 'వివాహ తేదీ'],
+  venue: ['Venue', 'వేదిక'],
+  downloadInvitation: ['Download Invitation', 'ఆహ్వానం డౌన్‌లోడ్'],
+  shareWhatsApp: ['Share on WhatsApp', 'వాట్సాప్‌లో పంచుకోండి'],
+  watchInvitation: ['Watch the Invitation', 'ఆహ్వాన వీడియో'],
+  daughterOf: ['Daughter of', 'పుత్రిక'],
+  sonOf: ['Son of', 'పుత్రుడు'],
+  bride: ['Bride', 'వధువు'],
+  groom: ['Groom', 'వరుడు'],
+  ourStory: ['Our Story', 'మా కథ'],
+  engagement: ['Engagement', 'నిశ్చితార్థం'],
+  copyAddress: ['Copy Address', 'చిరునామా కాపీ'],
+  copied: ['Copied!', 'కాపీ అయింది!'],
+  shareLocation: ['Share Location', 'లొకేషన్ పంపండి'],
+  contacts: ['Family Contacts', 'కుటుంబ సంప్రదింపులు'],
+  parking: ['Parking', 'పార్కింగ్'],
+  venueSoon: ['Venue details will be shared soon.', 'వేదిక వివరాలు త్వరలో తెలియజేస్తాము.'],
+  blessTitle: ['Bless the Beautiful Couple', 'ఆశీర్వదించండి'],
+  blessTitleTe: ['మీ ఆశీర్వాదాలు అందించండి', 'మీ ఆశీర్వాదాలు అందించండి'],
+  yourName: ['Your name', 'మీ పేరు'],
+  relationship: ['Relationship to the couple (optional)', 'వధూవరులతో బంధుత్వం (ఐచ్ఛికం)'],
+  relationshipPh: ['e.g. Bride’s uncle, College friend', 'ఉదా: పెళ్లికూతురి మామయ్య'],
+  yourBlessing: ['Your blessing', 'మీ ఆశీర్వాదం'],
+  blessingPh: ['Write your wishes in English or తెలుగు…', 'మీ శుభాకాంక్షలు తెలుగులో లేదా English లో రాయండి…'],
+  addPhoto: ['Add your photo (optional)', 'మీ ఫోటో జోడించండి (ఐచ్ఛికం)'],
+  takePhoto: ['Take Photo', 'ఫోటో తీయండి'],
+  choosePhoto: ['Choose Photo', 'ఫోటో ఎంచుకోండి'],
+  submitBlessing: ['Submit Blessings', 'ఆశీర్వాదం పంపండి'],
+  sending: ['Sending…', 'పంపుతున్నాం…'],
+  thankYou: ['Thank you for blessing the couple!', 'ఆశీర్వదించినందుకు ధన్యవాదాలు!'],
+  pendingNote: [
+    'Your blessing will appear on the wall once the family reviews it.',
+    'కుటుంబ సభ్యులు పరిశీలించిన తర్వాత మీ ఆశీర్వాదం ప్రదర్శించబడుతుంది.',
+  ],
+  downloadCard: ['Download Blessing Card', 'ఆశీర్వాద కార్డు డౌన్‌లోడ్'],
+  blessAgain: ['Write another blessing', 'మరో ఆశీర్వాదం రాయండి'],
+  wishesWall: ['Wall of Blessings', 'ఆశీర్వాదాల గోడ'],
+  blessingsReceived: ['blessings received', 'ఆశీర్వాదాలు అందాయి'],
+  noWishes: ['Be the first to bless the couple.', 'మొదటి ఆశీర్వాదం మీదే కావాలి.'],
+  loadMore: ['Load more', 'మరిన్ని చూపండి'],
+  seeAll: ['See all', 'అన్నీ చూడండి'],
+  all: ['All', 'అన్నీ'],
+  noPhotos: ['Photos will be added soon.', 'ఫోటోలు త్వరలో జోడిస్తాము.'],
+  sharePhotos: ['Share your photos', 'మీ ఫోటోలు పంచుకోండి'],
+  sharePhotosNote: [
+    'Captured a beautiful moment? Share it with the family. Photos appear after approval.',
+    'అందమైన క్షణాన్ని బంధించారా? కుటుంబంతో పంచుకోండి. ఆమోదం తర్వాత ప్రదర్శించబడతాయి.',
+  ],
+  category: ['Category', 'విభాగం'],
+  uploadPhotos: ['Upload Photos', 'ఫోటోలు అప్‌లోడ్'],
+  uploadThanks: ['Thank you! Your photos will appear after approval.', 'ధన్యవాదాలు! ఆమోదం తర్వాత మీ ఫోటోలు కనిపిస్తాయి.'],
+  download: ['Download', 'డౌన్‌లోడ్'],
+  madeWithLove: ['Made with love for our family.', 'మా కుటుంబం కోసం ప్రేమతో రూపొందించబడింది.'],
+  designedBy: ['Designed & Developed by', 'రూపకల్పన & అభివృద్ధి'],
+  preview: ['Preview', 'ప్రివ్యూ'],
+  scanToBless: ['Scan to send your blessings', 'స్కాన్ చేసి ఆశీర్వదించండి'],
+  music: ['Music', 'సంగీతం'],
+  menu: ['Menu', 'మెనూ'],
+  close: ['Close', 'మూసివేయి'],
+  loading: ['Preparing the celebration…', 'వేడుక సిద్ధమవుతోంది…'],
+  loadError: ['We could not load the invitation. Please try again.', 'ఆహ్వానాన్ని లోడ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.'],
+  retry: ['Try again', 'మళ్లీ ప్రయత్నించండి'],
+  shareText: [
+    'You are invited to our wedding! Open the invitation and send your blessings:',
+    'మా వివాహానికి మీకు ఆహ్వానం! ఆహ్వానాన్ని చూసి ఆశీర్వదించండి:',
+  ],
+} as const
+
+export type DictKey = keyof typeof dict
+
+interface LangCtx {
+  lang: Lang
+  setLang: (l: Lang) => void
+  toggle: () => void
+  t: (k: DictKey) => string
+  /** Pick the Telugu or English variant of admin content, falling back to whichever exists. */
+  pick: (en?: string | null, te?: string | null) => string
+}
+
+const Ctx = createContext<LangCtx | null>(null)
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('pv-lang') === 'te' ? 'te' : 'en'))
+  const setLang = useCallback((l: Lang) => {
+    setLangState(l)
+    localStorage.setItem('pv-lang', l)
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+  const value = useMemo<LangCtx>(
+    () => ({
+      lang,
+      setLang,
+      toggle: () => setLang(lang === 'en' ? 'te' : 'en'),
+      t: (k) => dict[k][lang === 'en' ? 0 : 1],
+      pick: (en, te) => (lang === 'te' ? te || en || '' : en || te || ''),
+    }),
+    [lang, setLang],
+  )
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useLang(): LangCtx {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('useLang outside LangProvider')
+  return c
+}
