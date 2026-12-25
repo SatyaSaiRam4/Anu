@@ -5,7 +5,7 @@ import { useToast } from '../lib/toast'
 import { EVENT_KINDS, eventKind } from '../lib/eventKinds'
 import { useNow } from '../lib/useNow'
 import type { Couple, Dashboard, Invitation, Settings, Venue, WeddingEvent } from '../lib/types'
-import { cn, formatDate, formatShort, formatTime, hasCoords, isoToIstInput } from '../lib/utils'
+import { cn, eventWhen, formatDate, formatShort, hasCoords, isoToIstInput, orderEvents } from '../lib/utils'
 import { Bilingual, Grid, MediaField, Panel, SaveBar, Stat, Text, useResource } from './ui'
 
 // ---------------- Home ----------------
@@ -359,7 +359,7 @@ function EventEditor({ ev, venues, onSaved, onDeleted }: { ev: Partial<WeddingEv
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold text-[#1f2a2e]">{e.name || e.name_te || 'New event'}</span>
           <span className="block truncate text-sm text-black/55">
-            {e.starts_at ? `${formatDate(e.starts_at)} · ${formatTime(e.starts_at)}` : 'No date yet'}
+            {e.starts_at ? eventWhen(e.starts_at) : 'No date yet'}
             {venue ? ` · ${venue.name || venue.name_te}` : ''}
           </span>
         </span>
@@ -395,7 +395,7 @@ function EventEditor({ ev, venues, onSaved, onDeleted }: { ev: Partial<WeddingEv
           <Bilingual<Partial<WeddingEvent>> label="Event name" field="name" data={e} set={up as never} placeholder="e.g. Haldi" />
           <div className="grid gap-4 sm:grid-cols-3">
             <Text label="Date" type="date" value={start.date} onChange={(v) => setStart(v, start.time)} />
-            <Text label="Starts at" type="time" value={start.time} onChange={(v) => setStart(start.date, v)} hint="Indian time" />
+            <Text label="Starts at" type="time" value={start.time === '00:00' ? '' : start.time} onChange={(v) => setStart(start.date, v)} hint="Indian time. Leave empty if the time is not fixed yet." />
             <Text label="Ends at (optional)" type="time" value={end.time} onChange={(v) => setEnd(v)} hint="Used for the “Happening now” badge" />
           </div>
           <div>
@@ -440,7 +440,7 @@ export function WeddingPanel() {
   const loadEvents = useCallback(
     () =>
       Promise.all([get<WeddingEvent[]>('/admin/events'), get<Venue[]>('/admin/venues')]).then(([e, v]) => {
-        setEvents([...e].sort((a, b) => (a.starts_at ?? '').localeCompare(b.starts_at ?? '')))
+        setEvents(orderEvents(e.map((x) => ({ ...x, starts_at: x.starts_at ?? null, sort_order: x.sort_order ?? 0 }))))
         setVenues(v)
       }),
     [],

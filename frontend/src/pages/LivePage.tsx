@@ -3,6 +3,7 @@ import { Maximize, Minimize } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Atmosphere, Bougainvillea, Lantern, LuxDivider, Mandala, PeacockFeather } from '../components/Lux'
+import { ART } from '../components/CoupleSection'
 import Petals from '../components/Petals'
 import WishCard from '../components/WishCard'
 import { useSiteData } from '../lib/site'
@@ -85,9 +86,7 @@ export default function LivePage() {
               ) : (
                 <div className="flex size-full items-center justify-center">
                   <Mandala className="animate-spin-slow absolute size-[140%] text-gold/15" />
-                  <span className="foil relative font-script text-[min(7vw,12vh)] leading-none">
-                    {names[0]?.trim()[0]} <span className="font-serif font-light italic">&amp;</span> {names[1]?.trim()[0]}
-                  </span>
+                  <img src={ART.couple} alt="" className="relative size-[92%] object-contain drop-shadow-[0_0_40px_rgb(216_180_106/0.45)]" />
                 </div>
               )}
             </div>

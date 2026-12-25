@@ -7,8 +7,8 @@ import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
 import type { Venue, WeddingEvent } from '../lib/types'
 import { useNow } from '../lib/useNow'
-import { cn, downloadIcs, eventStatus, formatDate, formatTime, IST, venueAddress, type EventStatus } from '../lib/utils'
-import { LuxHeading } from './Lux'
+import { cn, downloadIcs, eventStatus, eventWhen, IST, orderEvents, venueAddress, type EventStatus } from '../lib/utils'
+import { LuxHeading, Mandala } from './Lux'
 
 function istHour(iso: string): number {
   return Number(new Date(iso).toLocaleString('en-GB', { timeZone: IST, hour: '2-digit', hour12: false }))
@@ -36,7 +36,7 @@ function StatusPill({ status }: { status: EventStatus }) {
   )
 }
 
-function EventCard({ e, venue, index }: { e: WeddingEvent; venue: Venue | undefined; index: number }) {
+function EventCard({ e, venue }: { e: WeddingEvent; venue: Venue | undefined }) {
   const { t, pick, lang } = useLang()
   const { motion: on } = useSite()
   const now = useNow()
@@ -45,64 +45,71 @@ function EventCard({ e, venue, index }: { e: WeddingEvent; venue: Venue | undefi
   const status = eventStatus(e.starts_at, e.ends_at, now)
   const name = pick(e.name, e.name_te) || (lang === 'te' ? kind.te : kind.en)
   const alt = lang === 'te' ? e.name : e.name_te
-  const when = pick(e.time_label, e.time_label_te) || [formatDate(e.starts_at, lang), formatTime(e.starts_at, lang)].filter(Boolean).join(' · ')
-  const desc = pick(e.description, e.description_te)
+  const when = pick(e.time_label, e.time_label_te) || eventWhen(e.starts_at, lang)
+  const note = pick(e.description, e.description_te)
   // Telugu days run sunrise to sunrise: a 3 AM muhurtham belongs to the previous night.
-  const shown = e.starts_at ? new Date(new Date(e.starts_at).getTime() - (istHour(e.starts_at) < 5 ? 6 * 3600_000 : 0)) : null
-  const day = shown ? shown.toLocaleDateString('en-IN', { timeZone: IST, day: '2-digit' }) : ''
-  const mon = shown ? shown.toLocaleDateString('en-IN', { timeZone: IST, month: 'short' }) : ''
-  const left = index % 2 === 0
+  const shown = e.starts_at ? new Date(new Date(e.starts_at).getTime() - (istHour(e.starts_at) < 5 && istHour(e.starts_at) > 0 ? 6 * 3600_000 : 0)) : null
+  const day = shown?.toLocaleDateString('en-IN', { timeZone: IST, day: '2-digit' })
+  const mon = shown?.toLocaleDateString('en-IN', { timeZone: IST, month: 'short' })
+  const wd = shown?.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { timeZone: IST, weekday: 'short' })
 
   return (
     <motion.li
-      initial={on ? { opacity: 0, y: 40 } : false}
+      initial={on ? { opacity: 0, y: 36 } : false}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('relative grid grid-cols-[3rem_1fr] gap-4 md:grid-cols-[1fr_4rem_1fr] md:gap-8', status === 'done' && 'opacity-70')}
+      className={cn('relative grid grid-cols-[3.5rem_1fr] gap-3 sm:grid-cols-[6.5rem_1fr] sm:gap-6', status === 'done' && 'opacity-60')}
     >
-      {/* node on the line */}
-      <div className={cn('relative z-10 flex justify-center pt-6 md:col-start-2', 'row-start-1')}>
-        <span className="relative flex size-12 items-center justify-center rounded-full border border-gold/60 bg-night shadow-[0_0_30px_-4px_var(--glow)]" style={{ ['--glow' as string]: kind.color }}>
+      {/* date column on the rail */}
+      <div className="relative z-10 flex flex-col items-center pt-5">
+        <span className="relative flex size-12 items-center justify-center rounded-full border border-gold/60 bg-night shadow-[0_0_28px_-4px_var(--glow)]" style={{ ['--glow' as string]: kind.color }}>
           <Icon className="size-5" style={{ color: kind.color }} />
         </span>
+        {day ? (
+          <div className="mt-3 hidden text-center sm:block">
+            <p className="foil display text-5xl leading-none">{day}</p>
+            <p className="mt-1 font-display text-[0.6rem] tracking-[0.3em] text-gold/80 uppercase">
+              {mon} · {wd}
+            </p>
+          </div>
+        ) : (
+          <Mandala className="mt-3 hidden size-10 text-gold/40 sm:block" />
+        )}
       </div>
 
-      <article className={cn('glass group relative row-start-1 overflow-hidden rounded-[1.75rem] p-6 sm:p-8', left ? 'md:col-start-1 md:text-right' : 'md:col-start-3')}>
-        <div className="pointer-events-none absolute -top-20 size-48 rounded-full opacity-25 blur-3xl transition group-hover:opacity-40" style={{ background: kind.color, [left ? 'right' : 'left']: '-3rem' }} />
-        <div className={cn('relative flex flex-wrap items-center gap-2', left && 'md:justify-end')}>
-          <span className="font-display text-[0.6rem] tracking-[0.35em] uppercase" style={{ color: kind.color }}>
-            {lang === 'te' ? kind.te : kind.en}
-          </span>
+      <article className="glass relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7">
+        <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full opacity-25 blur-3xl" style={{ background: kind.color }} />
+        <div className="relative flex flex-wrap items-center gap-2">
+          {day && (
+            <span className="font-display text-[0.62rem] tracking-[0.25em] text-gold-light uppercase sm:hidden">
+              {day} {mon} · {wd}
+            </span>
+          )}
           {status && <StatusPill status={status} />}
         </div>
-        <div className={cn('relative mt-3 flex items-end gap-4', left && 'md:flex-row-reverse')}>
-          {day && (
-            <div className="shrink-0 border-gold/30 text-center">
-              <p className="foil display text-6xl leading-none">{day}</p>
-              <p className="font-display text-[0.6rem] tracking-[0.3em] text-gold/80 uppercase">{mon}</p>
-            </div>
-          )}
-          <div className="min-w-0">
-            <h3 className="display text-3xl leading-tight text-pearl sm:text-4xl">{name}</h3>
-            {alt && alt !== name && <p className={lang === 'te' ? 'font-display text-[0.65rem] tracking-[0.25em] text-pearl/45 uppercase' : 'font-telugu text-pearl/55'}>{alt}</p>}
-          </div>
-        </div>
-        <div className="relative mt-5 hairline" />
-        <p className={cn('relative mt-4 flex items-start gap-2 text-pearl/85', left && 'md:flex-row-reverse', lang === 'te' && 'te')}>
-          <Clock className="mt-1 size-4 shrink-0 text-gold" />
-          <span>{when}</span>
-        </p>
-        {venue && (
-          <Link to={`/location#venue-${venue.id}`} className={cn('relative mt-2 flex items-start gap-2 text-pearl/75 transition hover:text-gold-light', left && 'md:flex-row-reverse')}>
-            <MapPin className="mt-1 size-4 shrink-0 text-gold" />
+        <h3 className="display relative mt-2 text-[2rem] leading-tight text-pearl sm:text-4xl">{name}</h3>
+        {alt && alt !== name && <p className={lang === 'te' ? 'font-display text-[0.65rem] tracking-[0.25em] text-pearl/45 uppercase' : 'font-telugu text-pearl/55'}>{alt}</p>}
+
+        <div className="relative mt-4 grid gap-2 text-pearl/85">
+          <p className={cn('flex items-start gap-2.5', lang === 'te' && 'te')}>
+            <Clock className="mt-1 size-4 shrink-0 text-gold" />
             <span>
-              <span className={cn('block', lang === 'te' && 'te')}>{pick(venue.name, venue.name_te)}</span>
-              <span className={cn('block text-sm text-pearl/50', lang === 'te' && 'te')}>{venueAddress(venue, lang)}</span>
+              {when}
+              {note && <span className="block text-sm text-pearl/55">{note}</span>}
             </span>
-          </Link>
-        )}
-        {desc && <p className={cn('relative mt-3 text-pearl/60 italic', lang === 'te' && 'te not-italic')}>{desc}</p>}
+          </p>
+          {venue && (
+            <Link to={`/location#venue-${venue.id}`} className="flex items-start gap-2.5 transition hover:text-gold-light">
+              <MapPin className="mt-1 size-4 shrink-0 text-gold" />
+              <span className={cn(lang === 'te' && 'te')}>
+                {pick(venue.name, venue.name_te)}
+                <span className="block text-sm text-pearl/50">{venueAddress(venue, lang)}</span>
+              </span>
+            </Link>
+          )}
+        </div>
+
         {e.starts_at && status !== 'done' && (
           <button
             onClick={() =>
@@ -115,7 +122,7 @@ function EventCard({ e, venue, index }: { e: WeddingEvent; venue: Venue | undefi
                 description: e.time_label || undefined,
               })
             }
-            className={cn('relative mt-5 inline-flex items-center gap-2 font-display text-[0.62rem] tracking-[0.25em] text-gold-light/80 uppercase transition hover:text-gold-light')}
+            className="relative mt-5 inline-flex items-center gap-2 font-display text-[0.6rem] tracking-[0.25em] text-gold-light/80 uppercase transition hover:text-gold-light"
           >
             <CalendarPlus className="size-4" /> {t('addToCalendar')}
           </button>
@@ -125,26 +132,24 @@ function EventCard({ e, venue, index }: { e: WeddingEvent; venue: Venue | undefi
   )
 }
 
-export default function EventsSection() {
+export default function EventsSection({ n }: { n?: number }) {
   const { t, lang } = useLang()
   const { events, venues } = useSiteData()
   const listRef = useRef<HTMLOListElement>(null)
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] })
   const line = useSpring(scrollYProgress, { stiffness: 80, damping: 20 })
   if (!events.length) return null
-  const sorted = [...events].sort((a, b) => (a.starts_at ?? '').localeCompare(b.starts_at ?? '') || a.sort_order - b.sort_order)
   const byId = new Map(venues.map((v) => [v.id, v]))
 
   return (
-    <section className="relative px-4 py-24 sm:py-32" id="events">
-      <LuxHeading eyebrow={t('events')} title={lang === 'te' ? 'శుభ కార్యక్రమాలు' : t('theCelebrations')} te={lang === 'te' ? undefined : 'శుభ కార్యక్రమాలు'} />
-      <ol ref={listRef} className="relative mx-auto grid max-w-5xl gap-10">
-        {/* timeline rail */}
-        <div className="absolute top-0 bottom-0 left-6 w-px bg-gold/15 md:left-1/2 md:-translate-x-1/2" aria-hidden="true">
+    <section className="relative px-4 py-16 sm:py-24" id="events">
+      <LuxHeading n={n} title={lang === 'te' ? 'శుభ కార్యక్రమాలు' : t('theCelebrations')} te={lang === 'te' ? undefined : 'శుభ కార్యక్రమాలు'} />
+      <ol ref={listRef} className="relative mx-auto grid max-w-3xl gap-6 sm:gap-8">
+        <div className="absolute top-6 bottom-6 left-7 w-px bg-gold/15 sm:left-[3.25rem]" aria-hidden="true">
           <motion.div style={{ scaleY: line }} className="foil-bg h-full w-px origin-top" />
         </div>
-        {sorted.map((e, i) => (
-          <EventCard key={e.id} e={e} index={i} venue={e.venue_id ? byId.get(e.venue_id) : undefined} />
+        {orderEvents(events).map((e) => (
+          <EventCard key={e.id} e={e} venue={e.venue_id ? byId.get(e.venue_id) : undefined} />
         ))}
       </ol>
     </section>

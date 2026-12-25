@@ -118,13 +118,13 @@ export function Bougainvillea({ className, style }: { className?: string; style?
   )
 }
 
-/** Section heading: eyebrow, foil title, Telugu subtitle, mini-mandala divider. */
-export function LuxHeading({ eyebrow, title, te, className }: { eyebrow?: string; title: string; te?: string; className?: string }) {
+/** Section heading: chapter number, foil title, Telugu subtitle, mini-mandala divider. */
+export function LuxHeading({ n, title, te, className }: { n?: number; title: string; te?: string; className?: string }) {
   return (
-    <div className={cn('mx-auto mb-12 max-w-3xl text-center sm:mb-16', className)}>
-      {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-      <h2 className="display foil text-[2.6rem] leading-[1.05] sm:text-6xl">{title}</h2>
-      {te && <p className="mt-3 font-telugu text-lg text-gold-light/80 sm:text-xl">{te}</p>}
+    <div className={cn('mx-auto mb-10 max-w-3xl text-center sm:mb-14', className)}>
+      {n != null && <p className="mb-3 font-display text-[0.7rem] tracking-[0.5em] text-gold/60">{String(n).padStart(2, '0')}</p>}
+      <h2 className="display foil text-[2.5rem] leading-[1.05] sm:text-6xl">{title}</h2>
+      {te && <p className="mt-3 font-telugu text-lg text-gold-light/75 sm:text-xl">{te}</p>}
       <LuxDivider className="mt-6" />
     </div>
   )

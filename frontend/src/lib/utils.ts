@@ -112,15 +112,50 @@ export function roughEta(km: number): string {
 
 export type EventStatus = 'upcoming' | 'today' | 'live' | 'done'
 
-/** Status of an event right now; events without an end are "live" for 3 hours. */
+function istDay(t: number | string): string {
+  return new Date(t).toLocaleDateString('en-CA', { timeZone: IST })
+}
+
+/** An event saved at exactly 00:00 IST has a date but no fixed time yet. */
+export function isAllDay(iso: string | null | undefined): boolean {
+  if (!iso) return false
+  return new Date(iso).toLocaleTimeString('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: false }) === '00:00'
+}
+
+/** Status of an event right now; timed events without an end are "live" for 3 hours. */
 export function eventStatus(start: string | null, end: string | null, now = Date.now()): EventStatus | null {
   if (!start) return null
+  if (isAllDay(start) && !end) {
+    const today = istDay(now)
+    const day = istDay(start)
+    return today === day ? 'live' : today > day ? 'done' : 'upcoming'
+  }
   const s = new Date(start).getTime()
   const e = end ? new Date(end).getTime() : s + 3 * 3600_000
   if (now >= e) return 'done'
   if (now >= s) return 'live'
-  const dayKey = (t: number) => new Date(t).toLocaleDateString('en-CA', { timeZone: IST })
-  return dayKey(now) === dayKey(s) ? 'today' : 'upcoming'
+  return istDay(now) === istDay(s) ? 'today' : 'upcoming'
+}
+
+/** "Saturday, 26 December 2026" or "Saturday, 26 December 2026 · 12:00 pm". */
+export function eventWhen(start: string | null, lang: 'en' | 'te' = 'en'): string {
+  if (!start) return ''
+  return isAllDay(start) ? formatDate(start, lang) : `${formatDate(start, lang)} · ${formatTime(start, lang)}`
+}
+
+/**
+ * Dated events in date order; undated ones (e.g. "date to be announced") keep
+ * their place relative to the others by sort order.
+ */
+export function orderEvents<T extends { starts_at: string | null; sort_order: number }>(events: T[]): T[] {
+  const dated = events.filter((e) => e.starts_at).sort((a, b) => a.starts_at!.localeCompare(b.starts_at!))
+  const undated = events.filter((e) => !e.starts_at).sort((a, b) => a.sort_order - b.sort_order)
+  const out = [...dated]
+  for (const u of undated) {
+    const i = out.findIndex((e) => e.starts_at && e.sort_order > u.sort_order)
+    out.splice(i === -1 ? out.length : i, 0, u)
+  }
+  return out
 }
 
 function icsDate(iso: string): string {
@@ -132,7 +167,9 @@ function icsEscape(s: string): string {
 
 /** Download an .ics file so guests can add the event to their phone calendar. */
 export function downloadIcs(opts: { title: string; start: string; end?: string | null; location?: string; description?: string; uid: string }) {
+  const allDay = isAllDay(opts.start) && !opts.end
   const end = opts.end || new Date(new Date(opts.start).getTime() + 3 * 3600_000).toISOString()
+  const dayOnly = (iso: string) => istDay(iso).replace(/-/g, '')
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -141,13 +178,13 @@ export function downloadIcs(opts: { title: string; start: string; end?: string |
     'BEGIN:VEVENT',
     `UID:${opts.uid}@pelliverse`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
-    `DTSTART:${icsDate(opts.start)}`,
-    `DTEND:${icsDate(end)}`,
+    allDay ? `DTSTART;VALUE=DATE:${dayOnly(opts.start)}` : `DTSTART:${icsDate(opts.start)}`,
+    allDay ? `DTEND;VALUE=DATE:${dayOnly(new Date(new Date(opts.start).getTime() + 86400000).toISOString())}` : `DTEND:${icsDate(end)}`,
     `SUMMARY:${icsEscape(opts.title)}`,
     opts.location ? `LOCATION:${icsEscape(opts.location)}` : '',
     opts.description ? `DESCRIPTION:${icsEscape(opts.description)}` : '',
     'BEGIN:VALARM',
-    'TRIGGER:-PT3H',
+    allDay ? 'TRIGGER:-PT12H' : 'TRIGGER:-PT3H',
     'ACTION:DISPLAY',
     `DESCRIPTION:${icsEscape(opts.title)}`,
     'END:VALARM',

@@ -54,28 +54,61 @@
   ],
   "events": [
     {
+      "kind": "haldi",
+      "name": "Haldi",
+      "name_te": "పసుపు వేడుక",
+      "starts_at": "2026-12-26T00:00:00+05:30",
+      "time_label": "",
+      "time_label_te": "",
+      "description": "",
+      "description_te": "",
+      "sort_order": 1
+    },
+    {
+      "kind": "pellikuthuru",
+      "name": "Pellikuthuru",
+      "name_te": "పెళ్లికూతురు వేడుక",
+      "starts_at": "2026-12-27T00:00:00+05:30",
+      "time_label": "",
+      "time_label_te": "",
+      "description": "",
+      "description_te": "",
+      "sort_order": 2
+    },
+    {
+      "kind": "mehendi",
+      "name": "Mehendi",
+      "name_te": "మెహందీ",
+      "starts_at": null,
+      "time_label": "Date will be shared soon",
+      "time_label_te": "తేదీ త్వరలో తెలియజేస్తాము",
+      "description": "",
+      "description_te": "",
+      "sort_order": 3
+    },
+    {
       "kind": "lunch",
       "name": "Vindu · Wedding Feast",
       "name_te": "విందు",
       "starts_at": "2026-12-29T12:00:00+05:30",
       "time_label": "Tuesday, 29 Dec 2026 · 12 noon",
       "time_label_te": "29-12-2026, మధ్యాహ్నం గం|| 12",
-      "description": "At our residence in Gopalapatnam",
-      "description_te": "గోపాలపట్నంలో మా స్వగృహం నందు",
+      "description": "",
+      "description_te": "",
       "venue": "vindu",
-      "sort_order": 1
+      "sort_order": 4
     },
     {
       "kind": "muhurtham",
-      "name": "Sumuhurtham",
-      "name_te": "సుముహూర్తం",
+      "name": "Marriage · Sumuhurtham",
+      "name_te": "వివాహం · సుముహూర్తం",
       "starts_at": "2026-12-30T03:01:00+05:30",
-      "time_label": "Tuesday night, 29 Dec · 3:01 AM (early hours of Wednesday)",
-      "time_label_te": "29-12-2026, మంగళవారం రాత్రి గం|| 03:01 ని||లకు (తెల్లవారితే బుధవారం)",
-      "description": "Kalyana Vedika at the groom's residence, Undeswarapuram",
-      "description_te": "ఉండేశ్వరపురం గ్రామంలో వరుడు స్వగృహము నందు",
+      "time_label": "Tuesday night, 29 Dec 2026 · 3:01 AM",
+      "time_label_te": "29-12-2026, మంగళవారం రాత్రి గం|| 03:01 ని||లకు",
+      "description": "Early hours of Wednesday, 30 Dec",
+      "description_te": "తెల్లవారితే బుధవారం",
       "venue": "vedika",
-      "sort_order": 2
+      "sort_order": 5
     }
   ]
 }

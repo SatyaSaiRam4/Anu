@@ -6,6 +6,7 @@ import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
 import { formatTime, IST } from '../lib/utils'
 import Countdown from './Countdown'
+import { ART, Portrait } from './CoupleSection'
 import { Bougainvillea, Lantern, Mandala, PeacockFeather } from './Lux'
 
 const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.14, delayChildren: 0.2 } } }
@@ -54,8 +55,6 @@ export default function Hero() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const mandalaY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
-  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0])
 
   const groom = pick(couple.groom_name, couple.groom_name_te)
   const bride = pick(couple.bride_name, couple.bride_name_te)
@@ -64,6 +63,7 @@ export default function Hero() {
   const target = settings.muhurtham_at || settings.wedding_date
   const dp = settings.wedding_date ? dateParts(settings.wedding_date, lang) : null
   const photo = settings.hero_image_url || couple.couple_photo_url
+  const muNight = settings.muhurtham_at ? Number(new Date(settings.muhurtham_at).toLocaleString('en-GB', { timeZone: IST, hour: '2-digit', hour12: false })) < 5 : false
   const s = settings.sections
 
   return (
@@ -82,7 +82,6 @@ export default function Hero() {
         <Lantern className="pointer-events-none absolute top-0 right-[14%] hidden w-12 lg:block" />
 
         <motion.div
-          style={on ? { y: contentY, opacity: fade } : undefined}
           variants={container}
           initial={on ? 'hidden' : false}
           animate="show"
@@ -92,12 +91,17 @@ export default function Hero() {
             {settings.blessing_line_te || t('invocation')}
           </motion.p>
 
-          {photo && (
-            <motion.div variants={item} className="relative mt-8 w-40 sm:w-48">
-              <div className="absolute -inset-2 rounded-t-full rounded-b-3xl border border-gold/50" />
-              <img src={photo} alt="" className="aspect-[3/4] w-full rounded-t-full rounded-b-2xl object-cover" />
-            </motion.div>
-          )}
+          <motion.div variants={item} className="mt-8">
+            {photo ? (
+              <Portrait photo={photo} art={ART.couple} alt="" className="w-40 sm:w-48" />
+            ) : (
+              <div className="relative flex w-52 justify-center sm:w-64">
+                <div className="absolute inset-[8%] rounded-full bg-gold/25 blur-3xl" />
+                <Mandala className="animate-spin-slow absolute top-1/2 left-1/2 size-[150%] -translate-x-1/2 -translate-y-1/2 text-gold/25" />
+                <img src={ART.couple} alt="" className="animate-float relative w-full drop-shadow-[0_20px_40px_rgb(0_0_0/0.6)]" />
+              </div>
+            )}
+          </motion.div>
 
           <motion.p variants={item} className="eyebrow mt-8">
             {t('togetherWithFamilies')}
@@ -129,14 +133,15 @@ export default function Hero() {
                 <span className="font-display text-[0.65rem] tracking-[0.4em] text-gold/80">{dp.year}</span>
               </div>
               <div className="w-24 border-y border-gold/40 py-2 text-left sm:w-32 sm:text-center">
-                <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-light uppercase sm:text-xs">{settings.muhurtham_at ? formatTime(settings.muhurtham_at, 'en') : t('muhurtham')}</p>
+                <p className="font-display text-[0.55rem] tracking-[0.3em] text-gold/70 uppercase">{t('muhurtham')}</p>
+                {settings.muhurtham_at && (
+                  <p className="mt-0.5 font-display text-[0.62rem] tracking-[0.2em] text-gold-light uppercase sm:text-xs">
+                    {muNight && `${t('night')} `}
+                    {formatTime(settings.muhurtham_at, 'en')}
+                  </p>
+                )}
               </div>
             </motion.div>
-          )}
-          {(settings.muhurtham_label || settings.muhurtham_label_te) && (
-            <motion.p variants={item} className={`mt-4 max-w-lg text-pearl/80 ${lang === 'te' ? 'te text-[1.02rem]' : 'text-lg'}`}>
-              {pick(settings.muhurtham_label, settings.muhurtham_label_te)}
-            </motion.p>
           )}
 
           {s.countdown && target && (

@@ -68,12 +68,12 @@ export function WishesWall({ limit }: { limit?: number }) {
   )
 }
 
-export default function WishesSection({ full = false }: { full?: boolean }) {
+export default function WishesSection({ full = false, n }: { full?: boolean; n?: number }) {
   const { t, lang } = useLang()
   return (
-    <section className="relative px-4 py-24 sm:py-32" id="wishes">
+    <section className="relative px-4 py-16 sm:py-24" id="wishes">
       <div id="bless" className="scroll-mt-24" />
-      <LuxHeading eyebrow={t('wishes')} title={lang === 'te' ? 'ఆశీర్వదించండి' : 'Bless the Couple'} te={lang === 'te' ? undefined : 'మీ ఆశీర్వాదాలు అందించండి'} />
+      <LuxHeading n={n} title={lang === 'te' ? 'ఆశీర్వదించండి' : 'Bless the Couple'} te={lang === 'te' ? undefined : 'మీ ఆశీర్వాదాలు అందించండి'} />
       {full ? (
         <Reveal>
           <WishForm />

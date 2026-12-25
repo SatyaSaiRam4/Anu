@@ -131,6 +131,19 @@ const dict = {
   downloadVideo: ['Download video', 'వీడియో డౌన్‌లోడ్'],
   hostedBy: ['With love from', 'ఆహ్వానించు వారు'],
   shareInvite: ['Share invitation', 'ఆహ్వానం పంచుకోండి'],
+  whereFrom: ['Where are you coming from?', 'మీరు ఎక్కడి నుంచి వస్తున్నారు?'],
+  typeYourPlace: ['Type your town, village or area', 'మీ ఊరు / ప్రాంతం పేరు రాయండి'],
+  search: ['Search', 'వెతకండి'],
+  liveLocation: ['Live location', 'లైవ్ లొకేషన్'],
+  from: ['From', 'నుంచి'],
+  yourLiveLocation: ['your live location', 'మీ లైవ్ లొకేషన్'],
+  noPlaceFound: ['No place found. Try a nearby town name.', 'ప్రదేశం దొరకలేదు. దగ్గరలోని ఊరు పేరు ప్రయత్నించండి.'],
+  destinations: ['Destinations', 'వేదికలు'],
+  tapToSee: ['Tap a destination to see it on the map', 'మ్యాప్‌లో చూడటానికి వేదికను తాకండి'],
+  enterToSeeDistance: ['Enter your location above to see how far you are.', 'దూరం తెలుసుకోవడానికి పైన మీ లొకేషన్ ఇవ్వండి.'],
+  distanceTo: ['Distance to', 'దూరం'],
+  change: ['Change', 'మార్చండి'],
+  night: ['Night', 'రాత్రి'],
 } as const
 
 export type DictKey = keyof typeof dict

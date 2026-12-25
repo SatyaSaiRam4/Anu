@@ -18,7 +18,7 @@ interface GalleryData {
   allow_downloads: boolean
 }
 
-export default function GallerySection({ full = false }: { full?: boolean }) {
+export default function GallerySection({ full = false, n }: { full?: boolean; n?: number }) {
   const { t, pick, lang } = useLang()
   const { settings } = useSiteData()
   const [data, setData] = useState<GalleryData | null>(null)
@@ -42,10 +42,12 @@ export default function GallerySection({ full = false }: { full?: boolean }) {
   }, [data])
 
   const uploadsOpen = settings.guest_uploads_enabled && settings.sections.guest_uploads
+  // On the home page the gallery appears only once there are photos.
+  if (!full && (!data || data.images.length === 0)) return null
 
   return (
-    <section className="relative px-4 py-24 sm:py-32" id="gallery">
-      <LuxHeading eyebrow={t('gallery')} title={lang === 'te' ? 'జ్ఞాపకాలు' : 'Moments & Memories'} te={lang === 'te' ? undefined : 'జ్ఞాపకాల చిత్రమాలిక'} />
+    <section className="relative px-4 py-16 sm:py-24" id="gallery">
+      <LuxHeading n={n} title={lang === 'te' ? 'జ్ఞాపకాలు' : 'Moments & Memories'} te={lang === 'te' ? undefined : 'జ్ఞాపకాల చిత్రమాలిక'} />
 
       {full && usedCats.length > 1 && (
         <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:justify-center" role="tablist">

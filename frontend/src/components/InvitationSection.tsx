@@ -103,18 +103,15 @@ export function ShareButtons({ className = '' }: { className?: string }) {
   )
 }
 
-function InvitationFilm() {
+export function InvitationFilm({ n }: { n?: number }) {
   const { t } = useLang()
   const { invitation } = useSiteData()
   const { motion: on } = useSite()
   const [play, setPlay] = useState(false)
   if (!invitation.video_url) return null
-  return (
-    <Reveal className="mx-auto mt-24 max-w-4xl">
-      <div className="mb-8 text-center">
-        <p className="eyebrow">{t('watchInvitation')}</p>
-        <h3 className="display foil mt-3 text-4xl sm:text-5xl">{t('invitationFilm')}</h3>
-      </div>
+  const body = (
+    <Reveal className={cn('mx-auto max-w-4xl', n === undefined && 'mt-24')}>
+      <LuxHeading n={n} title={t('invitationFilm')} te={t('watchInvitation')} />
       <div className="relative">
         {/* ornate frame */}
         <div className="pointer-events-none absolute -inset-3 rounded-[2.2rem] border border-gold/25 sm:-inset-5" />
@@ -156,6 +153,12 @@ function InvitationFilm() {
       </div>
     </Reveal>
   )
+  if (n === undefined) return body
+  return (
+    <section id="film" className="px-4 py-16 sm:py-24">
+      {body}
+    </section>
+  )
 }
 
 export default function InvitationSection({ full = false }: { full?: boolean }) {
@@ -181,7 +184,7 @@ export default function InvitationSection({ full = false }: { full?: boolean }) 
 
   return (
     <section className="relative px-4 py-24 sm:py-32" id="invitation">
-      <LuxHeading eyebrow={t('invitation')} title={lang === 'te' ? 'శుభలేఖ' : 'The Invitation'} te={lang === 'te' ? undefined : 'శుభలేఖ'} />
+      <LuxHeading title={lang === 'te' ? 'శుభలేఖ' : 'The Invitation'} te={lang === 'te' ? undefined : 'శుభలేఖ'} />
       <motion.div
         initial={on ? { opacity: 0, rotateX: 18, y: 60 } : false}
         whileInView={{ opacity: 1, rotateX: 0, y: 0 }}

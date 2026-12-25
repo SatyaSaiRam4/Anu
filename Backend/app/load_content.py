@@ -4,7 +4,7 @@
     python -m app.load_content path/to/file.json
 
 Safe to run more than once: singleton rows are updated, venues are matched by name,
-events by (kind, name). Admin edits made later in /admin are kept unless the same
+events by kind (or kind + name when a kind repeats). Admin edits made later in /admin are kept unless the same
 fields are in the file and you run this again.
 """
 import json
@@ -60,7 +60,12 @@ def load(path: Path) -> None:
         for item in data.get("events", []):
             item = dict(item)
             vkey = item.pop("venue", None)
-            e = db.query(WeddingEvent).filter_by(kind=item["kind"], name=item["name"]).first()
+            same_kind = db.query(WeddingEvent).filter_by(kind=item["kind"]).all()
+            e = (
+                same_kind[0]
+                if len(same_kind) == 1
+                else next((x for x in same_kind if x.name == item["name"]), None)
+            )
             if e is None:
                 e = WeddingEvent(name=item["name"])
                 db.add(e)

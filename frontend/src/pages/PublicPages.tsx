@@ -1,8 +1,8 @@
 import CoupleSection from '../components/CoupleSection'
 import EventsSection from '../components/EventsSection'
 import GallerySection from '../components/GallerySection'
-import Hero, { Marquee } from '../components/Hero'
-import InvitationSection from '../components/InvitationSection'
+import Hero from '../components/Hero'
+import InvitationSection, { InvitationFilm } from '../components/InvitationSection'
 import VenueSection from '../components/VenueSection'
 import WishesSection from '../components/WishesSection'
 import { useSiteData } from '../lib/site'
@@ -12,13 +12,12 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      {sections.invitation && <InvitationSection />}
-      {sections.couple && <CoupleSection />}
-      {sections.events && <EventsSection />}
-      {sections.venue && <VenueSection />}
-      {sections.gallery && <GallerySection />}
-      <Marquee />
-      {sections.wishes && <WishesSection />}
+      {sections.couple && <CoupleSection n={1} />}
+      {sections.events && <EventsSection n={2} />}
+      {sections.invitation && <InvitationFilm n={3} />}
+      {sections.venue && <VenueSection n={4} />}
+      {sections.wishes && <WishesSection n={5} />}
+      {sections.gallery && <GallerySection n={6} />}
     </>
   )
 }

@@ -110,7 +110,7 @@
   animation: var(--animate-shimmer);
 }
 @utility foil-bg {
-  background-image: linear-gradient(110deg, #a8802f, #f6e2a6 25%, #c99d45 45%, #fff1c9 60%, #b88a33 80%, #e9cf8e);
+  background-image: linear-gradient(110deg, #b88a33, #f6e2a6 20%, #c99d45 40%, #fff1c9 60%, #c99d45 80%, #b88a33);
   background-size: 200% auto;
   animation: var(--animate-shimmer);
 }
