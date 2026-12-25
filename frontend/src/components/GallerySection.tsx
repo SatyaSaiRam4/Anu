@@ -9,13 +9,21 @@ import type { Category, GalleryImage } from '../lib/types'
 import { cn } from '../lib/utils'
 import GuestUploadForm from './GuestUploadForm'
 import Lightbox from './Lightbox'
-import { LuxHeading } from './Lux'
+import { LuxHeading, Screen } from './Lux'
 import Reveal from './Reveal'
 
 interface GalleryData {
   categories: Category[]
   images: GalleryImage[]
   allow_downloads: boolean
+}
+
+function FullSection({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <section className="relative px-4 py-16 sm:py-24" id={id}>
+      {children}
+    </section>
+  )
 }
 
 export default function GallerySection({ full = false, n }: { full?: boolean; n?: number }) {
@@ -44,9 +52,10 @@ export default function GallerySection({ full = false, n }: { full?: boolean; n?
   const uploadsOpen = settings.guest_uploads_enabled && settings.sections.guest_uploads
   // On the home page the gallery appears only once there are photos.
   if (!full && (!data || data.images.length === 0)) return null
+  const Wrap = full ? FullSection : Screen
 
   return (
-    <section className="relative px-4 py-16 sm:py-24" id="gallery">
+    <Wrap id="gallery">
       <LuxHeading n={n} title={lang === 'te' ? 'జ్ఞాపకాలు' : 'Moments & Memories'} te={lang === 'te' ? undefined : 'జ్ఞాపకాల చిత్రమాలిక'} />
 
       {full && usedCats.length > 1 && (
@@ -59,7 +68,7 @@ export default function GallerySection({ full = false, n }: { full?: boolean; n?
               onClick={() => setCat(c.id)}
               className={cn(
                 'shrink-0 rounded-full border px-4 py-2 font-display text-xs tracking-[0.12em] uppercase transition',
-                cat === c.id ? 'foil-bg border-transparent text-night' : 'border-gold/30 text-gold-light/80 hover:border-gold',
+                cat === c.id ? 'foil-bg border-transparent text-maroon-deep' : 'border-gold/30 text-gold-light/80 hover:border-gold',
               )}
             >
               {c.label}
@@ -76,6 +85,14 @@ export default function GallerySection({ full = false, n }: { full?: boolean; n?
         </div>
       ) : visible.length === 0 ? (
         <p className="text-center text-lg text-pearl/55 italic">{t('noPhotos')}</p>
+      ) : !full ? (
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-3 gap-2 sm:gap-3">
+          {visible.slice(0, 6).map((img, i) => (
+            <button key={img.id} onClick={() => setOpen(i)} className="group relative aspect-square overflow-hidden rounded-2xl border border-gold/20 bg-night-2" aria-label={img.caption || `Open photo ${i + 1}`}>
+              <img src={img.thumb_url || img.url} alt={img.caption || ''} loading="lazy" decoding="async" className="size-full object-cover transition duration-[1.2s] group-hover:scale-110" />
+            </button>
+          ))}
+        </div>
       ) : (
         <div className="mx-auto max-w-6xl columns-2 gap-3 sm:columns-3 lg:columns-4">
           {visible.map((img, i) => (
@@ -116,6 +133,6 @@ export default function GallerySection({ full = false, n }: { full?: boolean; n?
           <Lightbox images={visible} index={open} onIndex={setOpen} onClose={() => setOpen(null)} allowDownload={!!data?.allow_downloads} />
         )}
       </AnimatePresence>
-    </section>
+    </Wrap>
   )
 }

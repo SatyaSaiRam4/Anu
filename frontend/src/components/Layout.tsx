@@ -1,19 +1,14 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { CodeXml, EighthNotes, Globe, Heart, Menu, Pause, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { useLang, type DictKey } from '../lib/i18n'
+import { motion } from 'framer-motion'
+import { Clapperboard, CodeXml, EighthNotes, Globe, HandHeart, Heart, MapPinned, Pause } from 'lucide-react'
+import { type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
 import { cn } from '../lib/utils'
+import { Elephants } from './Decor'
 import { Atmosphere, LuxDivider, Mandala } from './Lux'
+import MapButton from './MapButton'
 
-const NAV: { to: string; key: DictKey; section?: string }[] = [
-  { to: '/', key: 'home' },
-  { to: '/invitation', key: 'invitation', section: 'invitation' },
-  { to: '/location', key: 'location', section: 'venue' },
-  { to: '/gallery', key: 'gallery', section: 'gallery' },
-  { to: '/wishes', key: 'wishes', section: 'wishes' },
-]
 
 export function LangToggle({ className }: { className?: string }) {
   const { lang, toggle } = useLang()
@@ -28,8 +23,8 @@ export function LangToggle({ className }: { className?: string }) {
         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
         className={cn('absolute inset-y-0.5 w-[2.4rem] rounded-full foil-bg', lang === 'en' ? 'left-0.5' : 'left-[2.55rem]')}
       />
-      <span className={cn('relative z-10 w-[2.4rem] text-center font-display text-[0.66rem] tracking-wider', lang === 'en' ? 'text-night' : 'text-gold-light')}>EN</span>
-      <span className={cn('relative z-10 w-[2.4rem] text-center font-telugu text-[0.95rem]', lang === 'te' ? 'text-night' : 'text-gold-light')}>తె</span>
+      <span className={cn('relative z-10 w-[2.4rem] text-center font-display text-[0.66rem] tracking-wider', lang === 'en' ? 'text-maroon-deep' : 'text-[#f6e2a6]')}>EN</span>
+      <span className={cn('relative z-10 w-[2.4rem] text-center font-telugu text-[0.95rem]', lang === 'te' ? 'text-maroon-deep' : 'text-[#f6e2a6]')}>తె</span>
     </button>
   )
 }
@@ -57,116 +52,51 @@ export function MusicButton() {
   )
 }
 
+const NAV_ITEMS = [
+  { id: 'map', en: 'Map', te: 'మ్యాప్', icon: MapPinned, section: 'venue' },
+  { id: 'video', en: 'Video', te: 'వీడియో', icon: Clapperboard, section: 'invitation' },
+  { id: 'wishes', en: 'Wishes', te: 'శుభాకాంక్షలు', icon: HandHeart, section: 'wishes' },
+] as const
+
 function Navbar() {
-  const { t } = useLang()
-  const { settings, couple } = useSiteData()
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 30)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
-
-  const items = NAV.filter((n) => !n.section || settings.sections[n.section as keyof typeof settings.sections])
-  const initialsMark =
-    couple.groom_name && couple.bride_name ? `${couple.groom_name.trim()[0]}·${couple.bride_name.trim()[0]}` : 'PV'
+  const { lang } = useLang()
+  const { settings, couple, invitation } = useSiteData()
+  const navigate = useNavigate()
+  const { pathname, hash } = useLocation()
+  const items = NAV_ITEMS.filter((n) => settings.sections[n.section] && (n.id !== 'video' || invitation.video_url))
+  const initialsMark = couple.groom_name && couple.bride_name ? `${couple.groom_name.trim()[0]}·${couple.bride_name.trim()[0]}` : 'PV'
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-      <div
-        className={cn(
-          'flex w-full max-w-5xl items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-4 transition-all duration-500',
-          scrolled ? 'glass' : 'border border-transparent',
-        )}
-      >
-        <Link to="/" className="group flex items-center gap-2.5" aria-label="Home">
-          <span className="relative flex size-9 items-center justify-center">
-            <Mandala className="absolute size-9 text-gold/70 transition duration-700 group-hover:rotate-90" />
-            <span className="relative font-display text-[0.62rem] tracking-wider text-gold-light">{initialsMark}</span>
+    <header className="fixed inset-x-0 top-0 z-30 flex justify-center px-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-3 sm:pt-3">
+      <div className="flex w-full max-w-3xl items-center justify-between gap-1.5 rounded-full border border-[#f3d98e]/60 bg-[linear-gradient(180deg,#6a1624,#4a0f18)] py-1 pr-1 pl-1 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] sm:gap-3 sm:pl-2">
+        <button onClick={() => (pathname === '/' && !hash ? window.scrollTo({ top: 0, behavior: 'smooth' }) : navigate('/'))} className="group flex shrink-0 items-center gap-2" aria-label="Invitation card">
+          <span className="relative flex size-9 items-center justify-center rounded-full bg-[radial-gradient(circle,#f8e4a8,#d4a64a)]">
+            <Mandala className="absolute size-9 text-[#7d0a10]/40 transition duration-700 group-hover:rotate-90" />
+            <span className="relative font-display text-[0.62rem] tracking-wider text-[#4a0f18]">{initialsMark}</span>
           </span>
-          <span className="hidden font-display text-[0.7rem] tracking-[0.32em] text-gold-light/90 uppercase sm:block">{settings.site_title}</span>
-        </Link>
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
-          {items.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end
-              className={({ isActive }) =>
-                cn(
-                  'relative rounded-full px-3.5 py-2 font-display text-[0.66rem] tracking-[0.2em] uppercase transition',
-                  isActive ? 'text-gold-light' : 'text-pearl/60 hover:text-pearl',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-gold/40 bg-gold/10" />}
-                  <span className="relative">{t(n.key)}</span>
-                </>
+          <span className="hidden font-telugu text-sm text-[#f6e2a6] md:block">{settings.site_tagline_te || settings.site_title}</span>
+        </button>
+
+        <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1" aria-label="Main">
+          {items.map(({ id, en, te, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => navigate(pathname === '/' && hash === `#${id}` ? '/' : `/#${id}`)}
+              aria-pressed={pathname === '/' && hash === `#${id}`}
+              className={cn(
+                'flex items-center gap-1 rounded-full px-2 py-2 transition sm:gap-1.5 sm:px-3.5',
+                pathname === '/' && hash === `#${id}` ? 'foil-bg text-[#4a0f18] shadow-inner [&_svg]:text-[#4a0f18]' : 'text-[#f6e2a6] hover:bg-white/10',
               )}
-            </NavLink>
+            >
+              <Icon className="size-3.5 shrink-0 text-[#f3d98e] sm:size-4" />
+              <span className={lang === 'te' ? 'font-telugu text-[0.72rem] sm:text-[0.78rem]' : 'font-display text-[0.56rem] tracking-[0.06em] uppercase sm:text-[0.62rem] sm:tracking-[0.14em]'}>{lang === 'te' ? te : en}</span>
+            </button>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <LangToggle />
-          <button
-            className="flex size-9 items-center justify-center rounded-full border border-gold/35 text-gold-light md:hidden"
-            onClick={() => setOpen(true)}
-            aria-label={t('menu')}
-            aria-expanded={open}
-          >
-            <Menu className="size-[1.1rem]" />
-          </button>
-        </div>
+
+        <LangToggle className="shrink-0 border-[#f3d98e]/50 bg-black/15" />
       </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div className="fixed inset-0 z-50 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-night/95 backdrop-blur-xl" onClick={() => setOpen(false)} />
-            <Mandala className="animate-spin-slower pointer-events-none absolute -right-40 -bottom-40 size-[520px] text-gold/10" />
-            <motion.nav className="relative flex h-full flex-col px-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10" aria-label="Mobile">
-              <button className="self-end p-2 text-gold-light" onClick={() => setOpen(false)} aria-label={t('close')}>
-                <X className="size-6" />
-              </button>
-              <div className="mt-8 flex flex-1 flex-col justify-center gap-1">
-                {items.map((n, i) => (
-                  <motion.div key={n.to} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * i + 0.05, ease: [0.22, 1, 0.36, 1], duration: 0.6 }}>
-                    <NavLink
-                      to={n.to}
-                      end
-                      onClick={() => setOpen(false)}
-                      className={({ isActive }) =>
-                        cn('flex items-baseline gap-4 py-3 font-serif text-4xl font-light', isActive ? 'foil' : 'text-pearl/80')
-                      }
-                    >
-                      <span className="font-display text-xs text-gold/50">0{i + 1}</span>
-                      {t(n.key)}
-                    </NavLink>
-                  </motion.div>
-                ))}
-              </div>
-              <LuxDivider />
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </header>
-  )
-}
-
-function PreviewBanner() {
-  const { settings } = useSiteData()
-  const { t } = useLang()
-  if (settings.published) return null
-  return (
-    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20">
-      <p className="glass rounded-full px-3.5 py-1.5 font-display text-[0.58rem] tracking-[0.25em] text-gold-light uppercase">{t('preview')}</p>
-    </div>
   )
 }
 
@@ -177,8 +107,9 @@ export function Footer() {
   const groom = pick(couple.groom_name, couple.groom_name_te)
   const bride = pick(couple.bride_name, couple.bride_name_te)
   return (
-    <footer className="relative mt-16 overflow-hidden border-t border-gold/15 pt-16 pb-[max(3rem,env(safe-area-inset-bottom))] text-center">
+    <footer className="relative mt-16 snap-end overflow-hidden border-t border-gold/15 pt-16 pb-[max(3rem,env(safe-area-inset-bottom))] text-center">
       <Mandala className="animate-spin-slower pointer-events-none absolute -bottom-64 left-1/2 size-[560px] -translate-x-1/2 text-gold/[0.07]" />
+      <Elephants className="relative mx-auto -mt-6 mb-4 w-[min(92vw,34rem)]" />
       <p className="relative font-telugu text-gold-light/80">{settings.blessing_line_te}</p>
       {groom && bride && (
         <p className="relative mt-3 font-script text-5xl text-pearl sm:text-6xl">
@@ -210,14 +141,19 @@ export function Footer() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
+  // the home page is the shubhalekha alone, fitted to the screen
+  const { pathname } = useLocation()
+  const home = pathname === '/'
+  const bare = home || pathname.startsWith('/wishes')
   return (
     <div className="relative min-h-dvh overflow-x-clip">
       <Atmosphere />
       <Navbar />
-      <PreviewBanner />
       <main>{children}</main>
-      <Footer />
-      <MusicButton />
+      {!bare && <Footer />}
+      {!home && <MusicButton />}
+      {/* home only (other pages are forms it would cover). Phones: on the bottom band beside the page controls; larger screens: above it */}
+      {home && <MapButton className="right-2.5 bottom-[max(0.6rem,env(safe-area-inset-bottom))] min-[900px]:right-5 min-[900px]:bottom-3" />}
     </div>
   )
 }

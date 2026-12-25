@@ -7,7 +7,7 @@ import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
 import { useToast } from '../lib/toast'
 import { cn, formatDate, formatTime, nativeShare, siteUrl, sortVenues, venueAddress, whatsappShare } from '../lib/utils'
-import { LuxDivider, LuxHeading, Mandala } from './Lux'
+import { LuxDivider, LuxHeading, Mandala, Screen } from './Lux'
 import Reveal from './Reveal'
 
 /** The invitation card. Solid backgrounds (no blur) so it can be exported as an image. */
@@ -25,7 +25,7 @@ export function InvitationCard({ compact = false }: { compact?: boolean }) {
   const te = lang === 'te' && 'te'
 
   return (
-    <div className="relative mx-auto max-w-2xl overflow-hidden rounded-[2rem] border border-gold/40 bg-[radial-gradient(ellipse_at_top,#12404a,#071a1f_55%,#051417)] p-2 text-center shadow-[0_50px_100px_-40px_rgb(0_0_0/0.9)]">
+    <div className="relative mx-auto max-w-2xl overflow-hidden rounded-[2rem] border border-gold/40 bg-[radial-gradient(ellipse_at_top,#fffaf0,#f8ecd6_55%,#f1dfbf)] p-2 text-center shadow-[0_40px_80px_-40px_rgb(90_50_10/0.45)]">
       <div className="relative overflow-hidden rounded-[1.6rem] border border-gold/25 px-6 py-12 sm:px-12 sm:py-14">
         <Mandala className="pointer-events-none absolute -top-40 left-1/2 size-[420px] -translate-x-1/2 text-gold/[0.08]" />
 
@@ -78,7 +78,7 @@ export function InvitationCard({ compact = false }: { compact?: boolean }) {
           )}
           {hosts && (
             <div className="mt-10">
-              <p className="font-display text-[0.58rem] tracking-[0.35em] text-gold/70 uppercase">{t('hostedBy')}</p>
+              <p className="font-display text-[0.58rem] tracking-[0.35em] text-gold-light uppercase">{t('hostedBy')}</p>
               <p className={cn('mx-auto mt-2 max-w-md whitespace-pre-line text-pearl/85', te)}>{hosts.replace(/^(Invited by|ఆహ్వానించు వారు)\s*\n?/i, '')}</p>
             </div>
           )}
@@ -104,14 +104,14 @@ export function ShareButtons({ className = '' }: { className?: string }) {
 }
 
 export function InvitationFilm({ n }: { n?: number }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const { invitation } = useSiteData()
   const { motion: on } = useSite()
   const [play, setPlay] = useState(false)
   if (!invitation.video_url) return null
   const body = (
-    <Reveal className={cn('mx-auto max-w-4xl', n === undefined && 'mt-24')}>
-      <LuxHeading n={n} title={t('invitationFilm')} te={t('watchInvitation')} />
+    <Reveal className={cn('mx-auto w-full max-w-[min(56rem,100%,calc((100svh-23rem)*16/9))]', n === undefined && 'mt-24')}>
+      <LuxHeading n={n} title={lang === 'te' ? 'ఆహ్వాన చిత్రం' : t('invitationFilm')} te={lang === 'te' ? undefined : 'ఆహ్వాన చిత్రం'} />
       <div className="relative">
         {/* ornate frame */}
         <div className="pointer-events-none absolute -inset-3 rounded-[2.2rem] border border-gold/25 sm:-inset-5" />
@@ -119,7 +119,7 @@ export function InvitationFilm({ n }: { n?: number }) {
         {(['-top-6 -left-6', '-top-6 -right-6', '-bottom-6 -left-6', '-right-6 -bottom-6'] as const).map((p) => (
           <Mandala key={p} className={cn('pointer-events-none absolute z-10 hidden size-12 text-gold sm:block', p)} />
         ))}
-        <div className="relative aspect-video overflow-hidden rounded-[1.75rem] bg-black shadow-[0_40px_120px_-30px_rgb(19_96_110/0.8)]">
+        <div className="relative aspect-video overflow-hidden rounded-[1.75rem] bg-black shadow-[0_30px_70px_-30px_rgb(90_50_10/0.5)]">
           {play ? (
             <video src={invitation.video_url} poster={invitation.video_poster_url || undefined} controls autoPlay playsInline className="size-full bg-black object-contain" />
           ) : (
@@ -134,7 +134,7 @@ export function InvitationFilm({ n }: { n?: number }) {
                 <span className="relative flex size-24 items-center justify-center">
                   {on && <span className="absolute inset-0 animate-ping rounded-full border border-gold/60" />}
                   <Mandala className="animate-spin-slow absolute size-32 text-gold/60" />
-                  <span className="foil-bg relative flex size-20 items-center justify-center rounded-full text-night shadow-[0_0_60px_-5px_rgb(216_180_106/0.9)]">
+                  <span className="foil-bg relative flex size-20 items-center justify-center rounded-full text-maroon-deep shadow-[0_0_60px_-5px_rgb(216_180_106/0.9)]">
                     <Play className="ml-1 size-8 fill-current" />
                   </span>
                 </span>
@@ -146,7 +146,7 @@ export function InvitationFilm({ n }: { n?: number }) {
           )}
         </div>
       </div>
-      <div className="mt-10 flex justify-center">
+      <div className="mt-8 flex justify-center">
         <a href={invitation.video_url} download className="btn-glass">
           <Download className="size-4" /> {t('downloadVideo')}
         </a>
@@ -155,9 +155,7 @@ export function InvitationFilm({ n }: { n?: number }) {
   )
   if (n === undefined) return body
   return (
-    <section id="film" className="px-4 py-16 sm:py-24">
-      {body}
-    </section>
+    <Screen id="film">{body}</Screen>
   )
 }
 
@@ -174,7 +172,7 @@ export default function InvitationSection({ full = false }: { full?: boolean }) 
     setBusy(true)
     try {
       if (invitation.image_url) await downloadUrl(invitation.image_url, `${fileBase}.webp`)
-      else if (cardRef.current) await downloadNode(cardRef.current, `${fileBase}.png`, '#051417')
+      else if (cardRef.current) await downloadNode(cardRef.current, `${fileBase}.png`, '#fbf5ea')
     } catch {
       toast('Download failed. Please try again.', 'error')
     } finally {

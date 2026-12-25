@@ -43,6 +43,7 @@ class SettingsOut(ORM):
     theme_accent: str
     animations_enabled: bool
     sections: dict
+    deity_pairs: list[dict] = []
     allow_downloads: bool
     auto_approve_wishes: bool
     guest_uploads_enabled: bool
@@ -59,6 +60,11 @@ class SettingsOut(ORM):
     @classmethod
     def _sections(cls, v):
         return {**DEFAULT_SECTIONS, **(v or {})}
+
+    @field_validator("deity_pairs", mode="before")
+    @classmethod
+    def _pairs(cls, v):
+        return v or []
 
 
 class InvitationOut(ORM):
@@ -137,6 +143,7 @@ class EventOut(ORM):
     time_label_te: str
     description: str
     description_te: str
+    image_url: str
     venue_id: int | None
     sort_order: int
 
@@ -220,6 +227,18 @@ class WeddingIn(BaseModel):
         return _url_ok(v) if v else v
 
 
+class DeityPair(BaseModel):
+    he_url: Medium = ""
+    he_te: Short = ""
+    she_url: Medium = ""
+    she_te: Short = ""
+
+    @field_validator("he_url", "she_url")
+    @classmethod
+    def _urls(cls, v):
+        return _url_ok(v) if v else v
+
+
 class SettingsIn(BaseModel):
     site_title: Short | None = None
     theme_primary: Color | None = None
@@ -227,6 +246,7 @@ class SettingsIn(BaseModel):
     music_url: Medium | None = None
     animations_enabled: bool | None = None
     sections: dict[str, bool] | None = None
+    deity_pairs: list[DeityPair] | None = Field(default=None, max_length=6)
     allow_downloads: bool | None = None
     auto_approve_wishes: bool | None = None
     guest_uploads_enabled: bool | None = None
@@ -342,8 +362,14 @@ class EventIn(BaseModel):
     time_label_te: Short = ""
     description: Long = ""
     description_te: Long = ""
+    image_url: Medium = ""
     venue_id: int | None = None
     sort_order: int = 0
+
+    @field_validator("image_url")
+    @classmethod
+    def _image(cls, v: str) -> str:
+        return _url_ok(v) if v else v
 
 
 class CategoryIn(BaseModel):

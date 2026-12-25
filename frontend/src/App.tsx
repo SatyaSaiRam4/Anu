@@ -12,7 +12,6 @@ import { visitorId } from './lib/utils'
 import { GalleryPage, HomePage, InvitationPage, LocationPage, WishesPage } from './pages/PublicPages'
 
 const LivePage = lazy(() => import('./pages/LivePage'))
-const AdminPage = lazy(() => import('./admin/AdminPage'))
 
 function Splash() {
   const { t } = useLang()
@@ -59,7 +58,7 @@ function ScrollManager() {
 function useVisitTracking() {
   const { pathname } = useLocation()
   useEffect(() => {
-    if (pathname.startsWith('/admin') || pathname.startsWith('/live')) return
+    if (pathname.startsWith('/live')) return
     if (sessionStorage.getItem('pv-visit')) return
     sessionStorage.setItem('pv-visit', '1')
     http.post('/analytics/visit', { path: pathname, visitor_id: visitorId() }).catch(() => undefined)
@@ -68,16 +67,14 @@ function useVisitTracking() {
 
 function PublicSite() {
   const { site, error, motion } = useSite()
-  const [welcomed, setWelcomed] = useState(() => sessionStorage.getItem('pv-welcomed') === '1')
+  // the Namaste curtain greets every fresh visit to the home page (links to other pages skip it)
+  const [welcomed, setWelcomed] = useState(() => location.pathname !== '/')
   useVisitTracking()
 
   if (error && !site) return <LoadError />
   if (!site) return <Splash />
 
-  const finishWelcome = () => {
-    sessionStorage.setItem('pv-welcomed', '1')
-    setWelcomed(true)
-  }
+  const finishWelcome = () => setWelcomed(true)
   const s = site.settings.sections
 
   return (
@@ -113,7 +110,6 @@ export default function App() {
         <ToastProvider>
           <Suspense fallback={<Splash />}>
             <Routes>
-              <Route path="/admin/*" element={<AdminPage />} />
               <Route
                 path="/live"
                 element={

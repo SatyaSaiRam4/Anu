@@ -1,23 +1,21 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Car, Copy, Crown, LoaderCircle, LocateFixed, MapPin, MapPinned, Navigation, Phone, Search, Share2, ShieldCheck, X } from 'lucide-react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Car, Copy, Crown, LoaderCircle, LocateFixed, MapPin, Navigation, Phone, Search, Share2, ShieldCheck, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { eventKind } from '../lib/eventKinds'
 import { useLang } from '../lib/i18n'
 import { useSiteData } from '../lib/site'
 import { useToast } from '../lib/toast'
 import type { Venue } from '../lib/types'
 import { searchPlaces, useOrigin, type Origin, type PlaceResult } from '../lib/useOrigin'
+import { formatMinutes, useRoute, type Route } from '../lib/useRoute'
 import {
   cn,
   copyText,
   directionsUrl,
-  eventWhen,
   formatKm,
   hasCoords,
   haversineKm,
   nativeShare,
-  orderEvents,
   roughEta,
   searchUrl,
   sortVenues,
@@ -25,9 +23,8 @@ import {
   venueConfigured,
   whatsappShare,
 } from '../lib/utils'
-import { LuxHeading, Mandala } from './Lux'
+import { LuxHeading, Screen } from './Lux'
 
-const VenueMap = lazy(() => import('./VenueMap'))
 
 function OriginBar({ geo }: { geo: ReturnType<typeof useOrigin> }) {
   const { t } = useLang()
@@ -59,17 +56,21 @@ function OriginBar({ geo }: { geo: ReturnType<typeof useOrigin> }) {
   const live = geo.status === 'live' || geo.status === 'locating'
   return (
     <div className="relative">
-      <p className="label-dark">{t('whereFrom')}</p>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <form onSubmit={search} className="relative flex-1">
-          <input className="field-dark pr-14" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('typeYourPlace')} aria-label={t('typeYourPlace')} />
-          <button className="absolute top-1/2 right-1.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-xl text-gold-light hover:bg-white/10" aria-label={t('search')} disabled={busy}>
+      <p className="label-dark mb-1.5">{t('whereFrom')}</p>
+      <div className="flex gap-2">
+        <form onSubmit={search} className="relative min-w-0 flex-1">
+          <input className="field-dark py-2.5 pr-12 text-base" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('typeYourPlace')} aria-label={t('typeYourPlace')} />
+          <button className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-xl text-gold-light hover:bg-white/10" aria-label={t('search')} disabled={busy}>
             {busy ? <LoaderCircle className="size-5 animate-spin" /> : <Search className="size-5" />}
           </button>
         </form>
-        <button onClick={live ? geo.clear : geo.startLive} className={cn('shrink-0', live ? 'btn-glass border-sky-300/60 text-sky-200' : 'btn-lux')}>
+        <button
+          onClick={live ? geo.clear : geo.startLive}
+          className={cn('shrink-0 px-3.5 py-2.5 text-[0.62rem] tracking-[0.12em] sm:px-5', live ? 'btn border border-sky-600/50 bg-sky-50 text-sky-800' : 'btn-lux')}
+          aria-label={live ? t('stopSharing') : t('liveLocation')}
+        >
           {geo.status === 'locating' ? <LoaderCircle className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
-          {geo.status === 'locating' ? t('locating') : live ? t('stopSharing') : t('liveLocation')}
+          <span>{geo.status === 'locating' ? t('locating') : live ? t('stopSharing') : t('live')}</span>
         </button>
       </div>
 
@@ -91,7 +92,7 @@ function OriginBar({ geo }: { geo: ReturnType<typeof useOrigin> }) {
         )}
       </AnimatePresence>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div className="mt-1.5 flex min-h-5 flex-wrap items-center justify-between gap-2 text-[0.78rem]">
         {geo.origin ? (
           <p className="flex min-w-0 items-center gap-2 text-pearl/80">
             <span className={cn('size-2 shrink-0 rounded-full', geo.status === 'live' ? 'animate-pulse bg-sky-300' : 'bg-gold')} />
@@ -115,56 +116,32 @@ function OriginBar({ geo }: { geo: ReturnType<typeof useOrigin> }) {
   )
 }
 
-function DestinationRow({ v, active, km, onClick }: { v: Venue; active: boolean; km: number | null; onClick: () => void }) {
+function DestinationTab({ v, active, km, onClick }: { v: Venue; active: boolean; km: number | null; onClick: () => void }) {
   const { pick, lang } = useLang()
-  const { events } = useSiteData()
-  const here = orderEvents(events.filter((e) => e.venue_id === v.id))
   return (
     <button
       id={`venue-${v.id}`}
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'group flex w-full scroll-mt-28 items-start gap-4 rounded-2xl border p-4 text-left transition',
-        active ? 'border-gold/70 bg-gold/[0.08] shadow-[0_0_40px_-18px_rgb(216_180_106/0.8)]' : 'border-gold/15 hover:border-gold/40 hover:bg-white/[0.03]',
+        'flex min-w-0 scroll-mt-28 items-center gap-2 rounded-2xl border p-2 text-left transition',
+        active ? 'border-gold/70 bg-gold/[0.1] shadow-[0_0_30px_-16px_rgb(216_180_106/0.9)]' : 'border-gold/15 hover:border-gold/40',
       )}
     >
-      <span className={cn('mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full border', active ? 'foil-bg border-transparent text-night' : 'border-gold/40 text-gold')}>
-        {v.is_primary ? <Crown className="size-5" /> : <MapPin className="size-5" />}
+      <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full border', active ? 'foil-bg border-transparent text-maroon-deep' : 'border-gold/40 text-gold')}>
+        {v.is_primary ? <Crown className="size-4" /> : <MapPin className="size-4" />}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className={cn('block text-xl leading-snug text-pearl', lang === 'te' && 'te text-lg')}>{pick(v.name, v.name_te)}</span>
-        <span className={cn('block text-sm text-pearl/55', lang === 'te' && 'te')}>{venueAddress(v, lang)}</span>
-        {here.length > 0 && (
-          <span className="mt-2 flex flex-wrap gap-1.5">
-            {here.map((e) => {
-              const k = eventKind(e.kind)
-              return (
-                <span key={e.id} className="inline-flex items-center gap-1 rounded-full border border-gold/20 px-2.5 py-0.5 text-xs text-pearl/75">
-                  <k.icon className="size-3" style={{ color: k.color }} /> {pick(e.name, e.name_te)}
-                </span>
-              )
-            })}
-          </span>
-        )}
-      </span>
-      <span className="shrink-0 pt-1 text-right">
-        {km != null ? (
-          <span className="block font-serif text-xl text-gold-light">{formatKm(km)}</span>
-        ) : !hasCoords(v) ? (
-          <MapPinned className="size-4 text-pearl/30" />
-        ) : null}
-      </span>
+      <span className={cn('line-clamp-2 min-w-0 flex-1 text-[0.86rem] leading-tight text-pearl', lang === 'te' && 'font-telugu text-[0.8rem]')}>{pick(v.name, v.name_te)}</span>
+      {km != null && <span className="shrink-0 font-serif text-sm whitespace-nowrap text-gold-light">{formatKm(km)}</span>}
     </button>
   )
 }
 
-function DistancePanel({ v, origin }: { v: Venue; origin: Origin | null }) {
+function DistancePanel({ v, origin, route }: { v: Venue; origin: Origin | null; route: Route | null }) {
   const { t, pick, lang } = useLang()
   const toast = useToast()
   const pinned = hasCoords(v)
-  const km = pinned && origin ? haversineKm(origin, { lat: v.latitude, lng: v.longitude }) : null
-  const name = pick(v.name, v.name_te)
+  const km = route ? route.km : pinned && origin ? haversineKm(origin, { lat: v.latitude, lng: v.longitude }) : null
   const parking = pick(v.parking_info, v.parking_info_te)
 
   const share = async () => {
@@ -172,60 +149,95 @@ function DistancePanel({ v, origin }: { v: Venue; origin: Origin | null }) {
     const text = `${v.name}\n${venueAddress(v, 'en')}\n${url}`
     if (!(await nativeShare({ title: v.name, text, url }))) whatsappShare(text)
   }
+  const icon = 'flex size-10 shrink-0 items-center justify-center rounded-full border border-gold/35 text-gold-light transition hover:border-gold/70 hover:bg-gold/10'
 
   return (
-    <div className="rounded-[1.5rem] border border-gold/25 bg-night/40 p-5 sm:p-6">
-      <p className="font-display text-[0.6rem] tracking-[0.3em] text-gold/80 uppercase">
-        {t('distanceTo')} · <span className={cn(lang === 'te' && 'font-telugu tracking-normal normal-case')}>{name}</span>
-      </p>
-      <AnimatePresence mode="wait">
-        {km != null ? (
-          <motion.div key="km" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
-            <p className="foil display text-6xl leading-none">{formatKm(km)}</p>
-            <p className="flex items-center gap-1.5 pb-1 text-pearl/70">
-              <Car className="size-4 text-gold" /> {roughEta(km)} {t('byRoad')}
-            </p>
-          </motion.div>
-        ) : (
-          <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-3 text-lg text-pearl/65 italic">
-            {pinned ? t('enterToSeeDistance') : t('pinSoon')}
-          </motion.p>
-        )}
-      </AnimatePresence>
-
-      <div className="mt-5 flex flex-wrap gap-2.5">
-        <a href={pinned ? directionsUrl(v, origin) : searchUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-lux">
+    <div>
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+        <div className={cn('min-w-0 flex-1', km == null && 'basis-full')}>
+          <AnimatePresence mode="wait">
+            {km != null ? (
+              <motion.div key="km" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <p className="foil display text-[1.9rem] leading-none whitespace-nowrap sm:text-5xl">{formatKm(km)}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-[0.72rem] leading-tight text-pearl/70">
+                  <Car className="size-3.5 shrink-0 text-gold" /> {route ? `${formatMinutes(route.minutes)} ${t('drive')}` : `${roughEta(km)} ${t('byRoad')}`}
+                </p>
+              </motion.div>
+            ) : (
+              <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={cn('text-[0.9rem] leading-snug text-pearl/65 italic', lang === 'te' && 'font-telugu not-italic')}>
+                {pinned ? t('enterToSeeDistance') : venueAddress(v, lang)}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+        <a href={pinned ? directionsUrl(v, origin) : searchUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-lux shrink-0 px-4 py-2.5 text-[0.62rem]">
           <Navigation className="size-4" /> {pinned ? t('navigate') : t('openInMaps')}
         </a>
-        <button className="btn-glass" onClick={async () => toast((await copyText([v.name, venueAddress(v, 'en')].filter(Boolean).join(', '))) ? t('copied') : 'Copy failed')}>
-          <Copy className="size-4" /> {t('copyAddress')}
+        <button className={icon} aria-label={t('copyAddress')} title={t('copyAddress')} onClick={async () => toast((await copyText([v.name, venueAddress(v, 'en')].filter(Boolean).join(', '))) ? t('copied') : 'Copy failed')}>
+          <Copy className="size-4" />
         </button>
-        <button className="btn-glass" onClick={share}>
-          <Share2 className="size-4" /> {t('shareLocation')}
+        <button className={cn(icon, 'hidden min-[420px]:flex')} aria-label={t('shareLocation')} title={t('shareLocation')} onClick={share}>
+          <Share2 className="size-4" />
         </button>
       </div>
 
-      {v.contacts.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-2">
+      {(v.contacts.length > 0 || parking) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gold/10 pt-3 text-[0.78rem]">
           {v.contacts.map((c) => (
-            <a key={c.phone + c.name} href={`tel:${c.phone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-2 rounded-full border border-gold/25 px-4 py-2 text-sm text-pearl/85 hover:border-gold/60">
-              <Phone className="size-3.5 text-gold" /> {c.name} <span className="text-pearl/45">{c.phone}</span>
+            <a key={c.phone + c.name} href={`tel:${c.phone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 rounded-full border border-gold/25 px-3 py-1.5 text-pearl/85 hover:border-gold/60">
+              <Phone className="size-3.5 text-gold" /> {c.name}
             </a>
           ))}
+          {parking && (
+            <p className={cn('flex items-center gap-1.5 text-pearl/65', lang === 'te' && 'font-telugu')}>
+              <Car className="size-3.5 shrink-0 text-gold" /> {parking}
+            </p>
+          )}
         </div>
-      )}
-      {parking && (
-        <p className={cn('mt-4 flex items-start gap-2 text-sm text-pearl/65', lang === 'te' && 'te')}>
-          <Car className="mt-0.5 size-4 shrink-0 text-gold" /> {parking}
-        </p>
       )}
     </div>
   )
 }
 
+/** What Google should look for: the exact pin when set, otherwise the place's village/town. */
+function placeQuery(v: Venue): string {
+  if (hasCoords(v)) return `${v.latitude},${v.longitude}`
+  const area = [v.village, v.city, v.district, v.state, v.pincode].filter((x) => x && x.trim())
+  if (area.length) return area.join(', ')
+  const last = (v.address || v.name).split(',').pop() || ''
+  return last.replace(/\bvillage\b/i, '').trim() || v.name
+}
+
+/**
+ * Google Maps itself, embedded: the same map, pin and roads people know from
+ * their phones. With the guest's location it shows Google's driving route.
+ */
+function GoogleMap({ v, origin }: { v: Venue; origin: Origin | null }) {
+  const [sat, setSat] = useState(false)
+  const q = encodeURIComponent(placeQuery(v))
+  const t = sat ? 'k' : 'm'
+  // round the guest's position so the map does not reload on every small movement
+  const from = origin ? `${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}` : ''
+  const src = from
+    ? `https://maps.google.com/maps?saddr=${from}&daddr=${q}&t=${t}&hl=en&output=embed`
+    : `https://maps.google.com/maps?q=${q}&t=${t}&z=${hasCoords(v) ? 16 : 13}&hl=en&output=embed`
+  return (
+    <>
+      <iframe key={src} src={src} title={`Map: ${v.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="absolute inset-0 size-full border-0" />
+      <div className="absolute right-2 bottom-2 z-10 flex overflow-hidden rounded-lg border border-black/15 bg-white text-[0.72rem] font-medium shadow-md">
+        {[false, true].map((k) => (
+          <button key={String(k)} onClick={() => setSat(k)} aria-pressed={sat === k} className={sat === k ? 'bg-[#1a73e8] px-2.5 py-1.5 text-white' : 'px-2.5 py-1.5 text-[#3c4043] hover:bg-black/5'}>
+            {k ? 'Satellite' : 'Map'}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
 export default function VenueSection({ n }: { n?: number }) {
-  const { t, lang, pick } = useLang()
-  const { venues, events } = useSiteData()
+  const { t, lang } = useLang()
+  const { venues } = useSiteData()
   const { hash } = useLocation()
   const geo = useOrigin()
   const list = useMemo(() => sortVenues(venues).filter(venueConfigured), [venues])
@@ -233,74 +245,51 @@ export default function VenueSection({ n }: { n?: number }) {
   const [chosen, setChosen] = useState<number | null>(null)
   const selectedId = chosen ?? (list.some((v) => v.id === fromHash) ? fromHash : list[0]?.id ?? null)
   const selected = list.find((v) => v.id === selectedId) ?? null
-  const places = useMemo(() => list.filter(hasCoords).map((v) => ({ id: v.id, lat: v.latitude!, lng: v.longitude!, label: v.name })), [list])
-  const showMap = places.length > 0 || !!geo.origin
-  const firstEvent = selected ? orderEvents(events.filter((e) => e.venue_id === selected.id))[0] : undefined
+  const dest = selected && hasCoords(selected) ? { lat: selected.latitude!, lng: selected.longitude! } : null
+  const route = useRoute(geo.origin, dest)
 
   return (
-    <section className="relative px-4 py-16 sm:py-24" id="venue">
+    <Screen id="venue">
       <LuxHeading n={n} title={lang === 'te' ? 'దారి తెలుసుకోండి' : t('findYourWay')} te={lang === 'te' ? undefined : 'వేదిక వివరాలు'} />
       {list.length === 0 ? (
         <p className="text-center text-lg text-pearl/60 italic">{t('venueSoon')}</p>
       ) : (
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="glass mx-auto max-w-4xl rounded-[2rem] p-4 sm:p-7"
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="glass mx-auto w-full max-w-3xl rounded-[1.75rem] p-3 sm:p-5"
         >
+          {/* 1 · where the guest is coming from */}
           <OriginBar geo={geo} />
 
-          {/* map */}
-          <div className="relative mt-5 h-72 overflow-hidden rounded-[1.5rem] border border-gold/20 sm:h-[26rem]">
-            {showMap ? (
-              <Suspense fallback={<div className="absolute inset-0 animate-pulse bg-night-2" />}>
-                <VenueMap places={places} selected={selectedId} me={geo.origin} onSelect={setChosen} className="lux-map absolute inset-0 z-0" />
-              </Suspense>
-            ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-peacock/40 via-night-2 to-royal/30 p-6 text-center">
-                <Mandala className="animate-spin-slower absolute size-[120%] text-gold/10" />
-                <MapPinned className="relative size-11 text-gold drop-shadow-[0_0_20px_rgb(216_180_106/0.6)]" />
-                <p className={cn('relative mt-4 max-w-sm text-xl text-pearl', lang === 'te' && 'te text-lg')}>{selected && pick(selected.name, selected.name_te)}</p>
-                <p className="relative mt-1 max-w-sm text-sm text-pearl/55 italic">{t('pinSoon')}</p>
-              </div>
-            )}
-            {selected && firstEvent && (
-              <div className="glass pointer-events-none absolute top-3 left-3 z-[500] max-w-[70%] rounded-2xl px-3.5 py-2">
-                <p className="truncate font-display text-[0.55rem] tracking-[0.25em] text-gold-light uppercase">{pick(firstEvent.name, firstEvent.name_te)}</p>
-                <p className={cn('truncate text-xs text-pearl/70', lang === 'te' && 'font-telugu')}>{pick(firstEvent.time_label, firstEvent.time_label_te) || eventWhen(firstEvent.starts_at, lang)}</p>
-              </div>
-            )}
+          {/* 2 · destinations */}
+          <div className={cn('mt-2.5 grid gap-2', list.length > 1 && 'grid-cols-2')}>
+            {list.map((v) => (
+              <DestinationTab
+                key={v.id}
+                v={v}
+                active={v.id === selectedId}
+                km={v.id === selectedId && route ? route.km : hasCoords(v) && geo.origin ? haversineKm(geo.origin, { lat: v.latitude, lng: v.longitude }) : null}
+                onClick={() => setChosen(v.id)}
+              />
+            ))}
           </div>
 
-          {/* destinations */}
-          <div className="mt-6">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <p className="label-dark mb-0">{t('destinations')}</p>
-              {list.length > 1 && <p className="text-xs text-pearl/45">{t('tapToSee')}</p>}
-            </div>
-            <div className="grid gap-2.5">
-              {list.map((v) => (
-                <DestinationRow
-                  key={v.id}
-                  v={v}
-                  active={v.id === selectedId}
-                  km={hasCoords(v) && geo.origin ? haversineKm(geo.origin, { lat: v.latitude, lng: v.longitude }) : null}
-                  onClick={() => setChosen(v.id)}
-                />
-              ))}
-            </div>
+          {/* 3 · the real Google map: the place, or the route from the guest to it */}
+          <div className="relative mt-2.5 h-[clamp(8rem,27svh,24rem)] overflow-hidden rounded-2xl border border-gold/40 bg-[#e8eaed] shadow-inner">
+            {selected && <GoogleMap v={selected} origin={geo.origin} />}
           </div>
 
-          {/* distance for the selected destination */}
+          {/* 4 · distance and directions */}
           {selected && (
-            <div className="mt-6">
-              <DistancePanel v={selected} origin={geo.origin} />
+            <div className="mt-3 px-1">
+              <DistancePanel v={selected} origin={geo.origin} route={route} />
             </div>
           )}
         </motion.div>
       )}
-    </section>
+    </Screen>
   )
 }

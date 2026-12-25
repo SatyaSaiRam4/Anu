@@ -2,22 +2,27 @@
 
 :root {
   --pv-primary: #c2255c; /* bougainvillea rose */
-  --pv-accent: #d8b46a; /* antique gold */
+  --pv-accent: #b8862b; /* antique gold */
+}
+
+/* Surface and ink colours are variables so the shubhalekha pages can re-tint everything inside them. */
+@theme {
+  --color-night: #fbf5ea;
+  --color-night-2: #f5ead6;
+  --color-night-3: #ecdcbf;
+  --color-pearl: #3b1d14;
 }
 
 @theme inline {
-  /* Dark luxury palette (public site) */
-  --color-night: #051417;
-  --color-night-2: #0a2127;
-  --color-night-3: #10303a;
-  --color-peacock: #13606e;
-  --color-teal: #2a9aa8;
-  --color-royal: #23338a;
+  /* Invitation palette (public site): cream parchment, bougainvillea, leaf, gold, maroon ink.
+     Token names are kept from the first design: "night" = page surface, "pearl" = ink. */
+  --color-peacock: #2f6b3c;
+  --color-teal: #3f8a4f;
+  --color-royal: #7a1f2b;
   --color-rose: var(--pv-primary);
   --color-gold: var(--pv-accent);
-  --color-gold-light: color-mix(in oklab, var(--pv-accent) 50%, #fff6dc);
+  --color-gold-light: color-mix(in oklab, var(--pv-accent) 62%, #3a1a05);
   --color-gold-deep: color-mix(in oklab, var(--pv-accent) 68%, #3a2405);
-  --color-pearl: #f6eee0;
 
   /* Light palette (admin, printable cards) */
   --color-ivory: #fdf8ee;
@@ -43,6 +48,7 @@
   --animate-float: float 7s ease-in-out infinite;
   --animate-marquee: marquee 38s linear infinite;
   --animate-glow: glow 9s ease-in-out infinite alternate;
+  --animate-sway: sway 6s ease-in-out infinite alternate;
 
   @keyframes shimmer {
     to { background-position: 200% center; }
@@ -53,6 +59,10 @@
   }
   @keyframes marquee {
     to { transform: translateX(-50%); }
+  }
+  @keyframes sway {
+    from { transform: rotate(-1.2deg); }
+    to { transform: rotate(1.2deg); }
   }
   @keyframes glow {
     0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
@@ -93,16 +103,7 @@
 /* ---------- Luxury (dark) ---------- */
 
 @utility foil {
-  background-image: linear-gradient(
-    100deg,
-    #a8802f 0%,
-    #f6e2a6 18%,
-    #c99d45 34%,
-    #fff1c9 50%,
-    #b88a33 66%,
-    #f3dc9d 82%,
-    #a8802f 100%
-  );
+  background-image: linear-gradient(100deg, #7a4e0c 0%, #b8862b 18%, #6b4310 34%, #c9973a 50%, #7a4e0c 66%, #a8782a 82%, #7a4e0c 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -110,16 +111,16 @@
   animation: var(--animate-shimmer);
 }
 @utility foil-bg {
-  background-image: linear-gradient(110deg, #b88a33, #f6e2a6 20%, #c99d45 40%, #fff1c9 60%, #c99d45 80%, #b88a33);
+  background-image: linear-gradient(110deg, #c99a3c, #f3d98e 20%, #d4a64a 40%, #f8e4a8 60%, #d4a64a 80%, #c99a3c);
   background-size: 200% auto;
   animation: var(--animate-shimmer);
 }
 @utility glass {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
-  border: 1px solid color-mix(in oklab, var(--pv-accent) 28%, transparent);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 252 245 / 0.7));
+  border: 1px solid color-mix(in oklab, var(--pv-accent) 38%, transparent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 30px 60px -30px rgb(0 0 0 / 0.7);
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 18px 40px -24px rgb(90 50 10 / 0.35);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
@@ -128,7 +129,7 @@
   background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--pv-accent) 75%, transparent), transparent);
 }
 @utility eyebrow {
-  @apply font-display text-[0.68rem] font-medium tracking-[0.42em] text-gold uppercase;
+  @apply font-display text-[0.68rem] font-medium tracking-[0.42em] text-gold-light uppercase;
 }
 @utility display {
   @apply font-serif font-light tracking-[-0.01em];
@@ -137,20 +138,20 @@
   @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 font-display text-[0.74rem] font-medium tracking-[0.2em] uppercase transition duration-300 select-none disabled:cursor-not-allowed disabled:opacity-55;
 }
 @utility btn-lux {
-  @apply btn foil-bg text-night shadow-[0_10px_40px_-12px_rgb(216_180_106/0.75)] hover:shadow-[0_14px_50px_-10px_rgb(216_180_106/0.95)] active:scale-[0.97];
+  @apply btn foil-bg text-maroon-deep shadow-[0_10px_30px_-12px_rgb(160_110_30/0.7)] hover:shadow-[0_14px_50px_-10px_rgb(216_180_106/0.95)] active:scale-[0.97];
 }
 @utility btn-glass {
-  @apply btn border border-gold/40 bg-white/[0.04] text-gold-light backdrop-blur hover:border-gold/80 hover:bg-white/[0.08] active:scale-[0.97];
+  @apply btn border border-gold/50 bg-white/70 text-gold-light backdrop-blur hover:border-gold hover:bg-white active:scale-[0.97];
 }
 @utility btn-rose {
   @apply btn bg-rose text-white shadow-[0_10px_40px_-14px_var(--pv-primary)] hover:brightness-110 active:scale-[0.97];
 }
 @utility field-dark {
-  @apply w-full rounded-2xl border border-gold/25 bg-white/[0.04] px-4 py-3.5 text-[1.05rem] text-pearl placeholder:text-pearl/35 transition focus:border-gold/70 focus:bg-white/[0.07] focus:outline-none;
-  color-scheme: dark;
+  @apply w-full rounded-2xl border border-gold/40 bg-white/80 px-4 py-3.5 text-[1.05rem] text-pearl placeholder:text-pearl/40 transition focus:border-gold focus:bg-white focus:outline-none;
+  color-scheme: light;
 }
 @utility label-dark {
-  @apply mb-2 block font-display text-[0.66rem] tracking-[0.28em] text-gold/90 uppercase;
+  @apply mb-2 block font-display text-[0.66rem] tracking-[0.28em] text-gold-light uppercase;
 }
 
 /* ---------- Light (admin) ---------- */
@@ -185,8 +186,8 @@ html[lang="te"] :is(.eyebrow, .label-dark, .btn, .btn-lux, .btn-glass, .btn-rose
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -194,11 +195,10 @@ html[lang="te"] :is(.eyebrow, .label-dark, .btn, .btn-lux, .btn-glass, .btn-rose
 .no-scrollbar { scrollbar-width: none; }
 
 /* Leaflet dark map polish */
-.leaflet-container { background: #071b20; font-family: var(--font-sans); }
-.lux-map .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(0.82) contrast(0.92) saturate(0.55) sepia(0.12); }
-.lux-map .leaflet-control-attribution { background: rgb(5 20 23 / 0.7); color: rgb(246 238 224 / 0.6); font-size: 10px; }
-.lux-map .leaflet-control-attribution a { color: rgb(216 180 106 / 0.8); }
-.lux-map .leaflet-bar a { background: #0a2127; color: #d8b46a; border-color: rgb(216 180 106 / 0.3); }
+.leaflet-container { background: #f2efe9; font-family: var(--font-sans); }
+.lux-map .leaflet-control-attribution { background: rgb(255 255 255 / 0.85); color: #444; font-size: 10px; }
+.lux-map .leaflet-control-attribution a { color: #6b4f12; }
+.lux-map .leaflet-bar a { background: #fff; color: #4a0f18; border-color: rgb(0 0 0 / 0.15); }
 .pv-pin { filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5)); }
 .pv-me { width: 18px; height: 18px; border-radius: 9999px; background: #4fc3f7; border: 3px solid #fff; box-shadow: 0 0 0 0 rgb(79 195 247 / 0.6); animation: pv-pulse 2s infinite; }
 @keyframes pv-pulse {
@@ -206,3 +206,231 @@ html[lang="te"] :is(.eyebrow, .label-dark, .btn, .btn-lux, .btn-glass, .btn-rose
   70% { box-shadow: 0 0 0 18px rgb(79 195 247 / 0); }
   100% { box-shadow: 0 0 0 0 rgb(79 195 247 / 0); }
 }
+
+/* ---------- Pallaki procession ---------- */
+.pk-walk { left: 0; animation: pk-walk 40s linear infinite -13s; will-change: transform; }
+@keyframes pk-walk { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.pk-bob { animation: pk-bob 0.6s ease-in-out infinite alternate; }
+@keyframes pk-bob { to { transform: translateY(-2px); } }
+.pk-leg { transform-box: fill-box; transform-origin: 50% 0; animation: pk-step 0.6s ease-in-out infinite alternate; }
+.pk-leg-b { animation-direction: alternate-reverse; }
+@keyframes pk-step { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+.pk-sway { transform-box: fill-box; transform-origin: 50% 0; animation: pk-sway 1.2s ease-in-out infinite alternate; }
+@keyframes pk-sway { from { transform: rotate(-0.6deg); } to { transform: rotate(0.6deg); } }
+.pk-tassel { transform-box: fill-box; transform-origin: 50% 0; animation: pk-sway 0.9s ease-in-out infinite alternate-reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .pk-walk { animation: none; left: 50%; transform: translateX(-50%); }
+}
+
+/* Home: each chapter is one screen */
+html.pv-screens { scroll-snap-type: y proximity; }
+
+
+/* ---------- Shubhalekha book ---------- */
+.book-page {
+  --color-night: #fff6d6;
+  --color-night-2: #f8e6a6;
+  --color-night-3: #f0d27a;
+  --color-pearl: #3a1206;
+  --pv-accent: #9a6a0c;
+  --pv-primary: #b3121b;
+}
+/* headings on yellow paper are printed in kumkum red, with a slow shimmer */
+.book-page .foil {
+  background-image: linear-gradient(100deg, #7d0a10 0%, #b3121b 25%, #8a0e14 45%, #d0302a 55%, #7d0a10 75%, #b3121b 100%);
+}
+.book-page .glass {
+  background: rgb(255 250 228 / 0.7);
+  border-color: rgb(179 18 27 / 0.28);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 6px 18px -12px rgb(90 40 0 / 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.book-page .btn-glass { background: rgb(255 250 228 / 0.8); border-color: rgb(179 18 27 / 0.35); color: #7d0a10; }
+.book-page .field-dark { background: rgb(255 252 238 / 0.95); border-color: rgb(154 106 12 / 0.45); }
+.paper-yellow {
+  background-color: #f8df86;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgb(255 248 214 / 0.95), rgb(255 240 190 / 0.6) 45%, transparent 75%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .05  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+}
+.paper-cover {
+  background-color: #f3c93e;
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgb(255 236 150 / 0.95), rgb(246 206 80 / 0.5) 50%, transparent 80%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .3  0 0 0 0 0  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+}
+/* turmeric smeared on each corner of the card, as families do before giving it */
+.turmeric {
+  position: absolute;
+  width: 5.5rem;
+  height: 5.5rem;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgb(232 150 0 / 0.85), rgb(240 170 20 / 0.55) 38%, rgb(245 190 40 / 0) 70%);
+  border-radius: 42% 58% 61% 39% / 47% 41% 59% 53%;
+  filter: blur(1.5px);
+  mix-blend-mode: multiply;
+}
+.kumkum {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 48% 52% 45% 55%;
+  background: radial-gradient(circle at 40% 35%, #e0303a, #a50d16 70%);
+  box-shadow: 0 0 0 1px rgb(120 0 10 / 0.2);
+  pointer-events: none;
+}
+.page-curl {
+  background: linear-gradient(135deg, transparent 50%, rgb(0 0 0 / 0.12) 50%, #fff1bf 56%, #e9c25a 100%);
+  border-top-left-radius: 0.4rem;
+  box-shadow: -3px -3px 6px rgb(0 0 0 / 0.15);
+  animation: curl 2.4s ease-in-out infinite;
+  transform-origin: 100% 100%;
+}
+@keyframes curl {
+  0%, 100% { width: 1.6rem; height: 1.6rem; }
+  50% { width: 2.6rem; height: 2.6rem; }
+}
+html.pv-book { scroll-snap-type: y mandatory; }
+.deepam-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 0.9s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(0.9, 1.12) rotate(3deg); } }
+.deepam-glow { transform-box: fill-box; transform-origin: 50% 60%; animation: glowflick 1.7s ease-in-out infinite alternate; }
+@keyframes glowflick { 0% { opacity: .75; transform: scale(.95); } 40% { opacity: 1; transform: scale(1.05); } 100% { opacity: .82; transform: scale(.98); } }
+/* shrine and cloth */
+.animate-aura { animation: aura 5s ease-in-out infinite alternate; }
+@keyframes aura { from { opacity: .55; transform: scale(.95); } to { opacity: 1; transform: scale(1.06); } }
+.animate-glass { animation: glass 7s ease-in-out infinite; }
+@keyframes glass { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+.animate-silk { animation: silk 14s ease-in-out infinite; }
+@keyframes silk { 0% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+.animate-zari { animation: zari 6s linear infinite; }
+@keyframes zari { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.mote { opacity: 0; animation-name: mote; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes mote { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 80% { opacity: .7; } 100% { transform: translateY(-95svh); opacity: 0; } }
+/* real oil-lamp flame: two uneven flicker rhythms layered, light that breathes with it, smoke */
+.pramida-flick-a { transform-box: fill-box; transform-origin: 50% 100%; animation: pflickA 1.9s ease-in-out infinite; }
+.pramida-flick-b { transform-box: fill-box; transform-origin: 50% 100%; animation: pflickB 0.43s ease-in-out infinite alternate; }
+@keyframes pflickA {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  18% { transform: scale(0.96, 1.06) skewX(-3deg); }
+  33% { transform: scale(1.03, 0.94) skewX(2deg); }
+  52% { transform: scale(0.97, 1.09) skewX(4deg); }
+  70% { transform: scale(1.02, 0.97) skewX(-2deg); }
+  86% { transform: scale(0.98, 1.04) skewX(1deg); }
+  100% { transform: scale(1, 1) skewX(0deg); }
+}
+@keyframes pflickB { from { transform: scaleY(0.97) translateX(-0.3px); } to { transform: scaleY(1.03) translateX(0.3px); } }
+.pramida-glow { transform-box: fill-box; transform-origin: center; animation: pglow 1.3s ease-in-out infinite alternate; }
+@keyframes pglow { 0% { opacity: .7; transform: scale(.94); } 45% { opacity: 1; transform: scale(1.06); } 100% { opacity: .8; transform: scale(.98); } }
+.pramida-cast { transform-box: fill-box; transform-origin: center; animation: pcast 2.3s ease-in-out infinite alternate; }
+@keyframes pcast { 0% { opacity: .75; } 40% { opacity: 1; } 70% { opacity: .85; } 100% { opacity: .95; } }
+.pramida-sheen { animation: pcast 1.6s ease-in-out infinite alternate; }
+.pramida-smoke { transform-box: fill-box; transform-origin: center; animation: psmoke 4.5s ease-out infinite; opacity: 0; }
+@keyframes psmoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .35; } 100% { transform: translate(4px, -34px) scale(3); opacity: 0; } }
+/* real lamp flames, leaves and flowers */
+.lamp-flicker { animation: lampflick 1.6s steps(1, end) infinite, lampbreath 2.3s ease-in-out infinite alternate; }
+@keyframes lampflick { 0% { opacity: .85; } 13% { opacity: 1; } 27% { opacity: .78; } 41% { opacity: .95; } 58% { opacity: .82; } 72% { opacity: 1; } 86% { opacity: .9; } }
+@keyframes lampbreath { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+.lamp-cast { animation: pcast 2.1s ease-in-out infinite alternate; }
+.leaf-flutter { animation: flutter 3.6s ease-in-out infinite alternate; }
+@keyframes flutter { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.flower-turn { animation: fturn 6s ease-in-out infinite alternate; }
+@keyframes fturn { from { transform: translateX(-50%) rotate(-12deg); } to { transform: translateX(-50%) rotate(12deg); } }
+.banana-sway { animation: bsway 7s ease-in-out infinite alternate; }
+@keyframes bsway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+/* deities, parrots and the squirrel */
+.deity-breathe { animation: breathe 6s ease-in-out infinite alternate; }
+@keyframes breathe { from { transform: translateY(0) scale(1); } to { transform: translateY(-6px) scale(1.012); } }
+/* parrots: still, then a quick head jerk, a turn to look away and back, a little hop */
+.parrot-a { transform-origin: 50% 36%; animation: parrotA 7s steps(1, end) infinite, perchBob 7s ease-in-out infinite; }
+@keyframes parrotA {
+  0% { transform: scaleX(-1) rotate(0deg); }
+  14% { transform: scaleX(-1) rotate(-9deg); }
+  17% { transform: scaleX(-1) rotate(3deg); }
+  21% { transform: scaleX(-1) rotate(0deg); }
+  44% { transform: scaleX(1) rotate(0deg); }
+  56% { transform: scaleX(1) rotate(-6deg); }
+  60% { transform: scaleX(-1) rotate(0deg); }
+  78% { transform: scaleX(-1) rotate(5deg); }
+  81% { transform: scaleX(-1) rotate(0deg); }
+}
+.parrot-b { transform-origin: 50% 36%; animation: parrotB 8.3s steps(1, end) infinite, perchBob 8.3s ease-in-out infinite; animation-delay: -3s; }
+@keyframes parrotB {
+  0% { transform: rotate(0deg); }
+  9% { transform: rotate(8deg); }
+  12% { transform: rotate(-3deg); }
+  16% { transform: rotate(0deg); }
+  38% { transform: rotate(-7deg); }
+  41% { transform: rotate(0deg); }
+  66% { transform: scaleX(-1) rotate(0deg); }
+  77% { transform: rotate(0deg); }
+}
+@keyframes perchBob { 0%, 47%, 53%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.prabha-rays { animation: spin 60s linear infinite; }
+/* the squirrel's journey: run, stop and sit up, run, stop, run off, wait */
+.squirrel-path { animation: sqPath 30s linear infinite; }
+@keyframes sqPath {
+  0% { transform: translateX(-8rem); }
+  16% { transform: translateX(28vw); }
+  27% { transform: translateX(28vw); }
+  44% { transform: translateX(62vw); }
+  53% { transform: translateX(62vw); }
+  70% { transform: translateX(calc(100vw + 2rem)); }
+  100% { transform: translateX(calc(100vw + 2rem)); }
+}
+.squirrel-run { transform-origin: 40% 100%; animation: sqRunVis 30s steps(1, end) infinite, sqGallop 0.26s ease-in-out infinite; }
+@keyframes sqRunVis { 0% { opacity: 1; } 16% { opacity: 0; } 27% { opacity: 1; } 44% { opacity: 0; } 53% { opacity: 1; } 70% { opacity: 1; } }
+@keyframes sqGallop {
+  0% { transform: translateY(0) scale(0.94, 1.05) rotate(2deg); }
+  35% { transform: translateY(-7px) scale(1.08, 0.94) rotate(-3deg); }
+  70% { transform: translateY(-3px) scale(1.02, 0.98) rotate(-1deg); }
+  100% { transform: translateY(0) scale(0.94, 1.05) rotate(2deg); }
+}
+.squirrel-shadow { animation: sqShadow 0.26s ease-in-out infinite; }
+@keyframes sqShadow { 0%, 100% { transform: scaleX(1); opacity: .55; } 35% { transform: scaleX(.8); opacity: .3; } }
+.squirrel-sit { opacity: 0; transform-origin: 50% 100%; animation: sqSitVis 30s steps(1, end) infinite, sqLook 1.4s ease-in-out infinite alternate; }
+@keyframes sqSitVis { 0% { opacity: 0; } 16% { opacity: 1; } 27% { opacity: 0; } 44% { opacity: 1; } 53% { opacity: 0; } }
+@keyframes sqLook { from { rotate: -3deg; } to { rotate: 4deg; } }
+.foil-sheen { animation: foilsheen 9s ease-in-out infinite; }
+@keyframes foilsheen { 0%, 60% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+/* parrot flight: sit, take off towards the card, turn, fly back, land on the same spot (14s cycle, offset per bird) */
+.pfly-path { animation: pflyPath 14s ease-in-out infinite; animation-delay: var(--pd, 0s); }
+@keyframes pflyPath {
+  0%, 40% { transform: translate(0, 0); }
+  44% { transform: translate(2.5rem, -0.6rem); }
+  51% { transform: translate(7rem, 2.6rem); }
+  57% { transform: translate(9.5rem, 6rem); }
+  62% { transform: translate(8rem, 9rem); }
+  70% { transform: translate(3.5rem, 7rem); }
+  78% { transform: translate(0.5rem, 3rem); }
+  84% { transform: translate(0.2rem, 0.3rem); }
+  85%, 100% { transform: translate(0, 0); }
+}
+
+.pfly-face { animation: pflyFace 14s steps(1, end) infinite; animation-delay: var(--pd, 0s); }
+@keyframes pflyFace { 0% { transform: scaleX(1); } 62% { transform: scaleX(-1); } 85% { transform: scaleX(1); } }
+.pfly-perched-a { transform-origin: 50% 36%; animation: pflyPerch 14s steps(1, end) infinite var(--pd, 0s), parrotA 7s steps(1, end) infinite, perchBob 7s ease-in-out infinite; }
+.pfly-perched-b { transform-origin: 50% 36%; animation: pflyPerch 14s steps(1, end) infinite var(--pd, 0s), parrotB 8.3s steps(1, end) infinite, perchBob 8.3s ease-in-out infinite; }
+@keyframes pflyPerch { 0% { opacity: 1; } 40.5% { opacity: 0; } 84.5% { opacity: 1; } }
+.pfly-flying { opacity: 0; animation: pflyFly 14s steps(1, end) infinite var(--pd, 0s); }
+@keyframes pflyFly { 0% { opacity: 0; } 40.5% { opacity: 1; } 84.5% { opacity: 0; } }
+.perch-shadow { animation: pflyPerch 14s steps(1, end) infinite var(--pd, 0s); }
+.flap-a { animation: flapA 0.22s steps(1, end) infinite; }
+.flap-b { animation: flapB 0.22s steps(1, end) infinite; }
+@keyframes flapA { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes flapB { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* flock on the right: in from the edge, swoop down, turn, climb away; then a pause off-screen */
+.flock-path { animation: flockPath 22s ease-in-out infinite; transform: translateX(8rem); }
+@keyframes flockPath {
+  0% { transform: translate(8rem, 0); }
+  10% { transform: translate(-6rem, 3rem); }
+  20% { transform: translate(-14rem, 7rem); }
+  26% { transform: translate(-17rem, 6rem); }
+  34% { transform: translate(-11rem, -2rem); }
+  44% { transform: translate(2rem, -9rem); }
+  48%, 100% { transform: translate(10rem, -12rem); }
+}
+.flock-face { animation: flockFace 22s steps(1, end) infinite; transform: scaleX(-1); }
+@keyframes flockFace { 0% { transform: scaleX(-1); } 25% { transform: scaleX(1); } 49% { transform: scaleX(-1); } }
+.heart-beat { animation: heartbeat 1.8s ease-in-out infinite; }
+@keyframes heartbeat { 0%, 60%, 100% { transform: scale(1); } 10% { transform: scale(1.22); } 20% { transform: scale(0.95); } 30% { transform: scale(1.12); } }

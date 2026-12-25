@@ -10,7 +10,6 @@ export default defineConfig(({ mode }) => {
   const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   const siteUrl = (env.VITE_SITE_URL || (vercelUrl ? `https://${vercelUrl}` : '')).replace(/\/$/, '')
   return {
-    devtools: { apply: 'serve' },
     plugins: [
       react(),
       tailwindcss(),

@@ -1,5 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
+import { useInBook } from './Book'
+import { Thoranam } from './Decor'
 
 /** Fine-line gold mandala. Paths carry pathLength=1 + class "md-line" so GSAP can draw them. */
 export function Mandala({ className, style, stroke = 'currentColor' }: { className?: string; style?: CSSProperties; stroke?: string }) {
@@ -120,22 +122,52 @@ export function Bougainvillea({ className, style }: { className?: string; style?
 
 /** Section heading: chapter number, foil title, Telugu subtitle, mini-mandala divider. */
 export function LuxHeading({ n, title, te, className }: { n?: number; title: string; te?: string; className?: string }) {
+  const inBook = useInBook()
+  if (inBook)
+    // on the shubhalekha, Telugu is printed first and large, English beneath it
+    return (
+      <div className={cn('mx-auto mb-3 max-w-3xl text-center', className)}>
+        <h2 className="foil font-telugu-display text-[clamp(2rem,5svh,3rem)] leading-[1.15]">{te || title}</h2>
+        {te && <p className="mt-0.5 font-display text-[0.62rem] tracking-[0.35em] text-gold-light uppercase">{title}</p>}
+        <div className="mt-2 flex items-center justify-center gap-2 text-[#b3121b]/70" aria-hidden="true">
+          <span className="h-px w-12 bg-current" />
+          <span className="kumkum relative! inline-block size-2!" />
+          <span className="h-px w-12 bg-current" />
+        </div>
+      </div>
+    )
   return (
-    <div className={cn('mx-auto mb-10 max-w-3xl text-center sm:mb-14', className)}>
-      {n != null && <p className="mb-3 font-display text-[0.7rem] tracking-[0.5em] text-gold/60">{String(n).padStart(2, '0')}</p>}
-      <h2 className="display foil text-[2.5rem] leading-[1.05] sm:text-6xl">{title}</h2>
-      {te && <p className="mt-3 font-telugu text-lg text-gold-light/75 sm:text-xl">{te}</p>}
-      <LuxDivider className="mt-6" />
+    <div className={cn('mx-auto mb-5 max-w-3xl text-center sm:mb-6', className)}>
+      {n != null && <p className="mb-1.5 font-display text-[0.66rem] tracking-[0.5em] text-gold-light">{String(n).padStart(2, '0')}</p>}
+      <h2 className="display foil text-[clamp(2rem,4.6svh,3.6rem)] leading-[1.08]">{title}</h2>
+      {te && <p className="mt-1 font-telugu text-base text-gold-light/75 sm:text-lg">{te}</p>}
+      <LuxDivider className="mt-3" />
     </div>
+  )
+}
+
+/**
+ * One chapter of the home page: fills exactly one screen, content centred,
+ * clear of the fixed navigation bar.
+ */
+export function Screen({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
+  if (useInBook()) return <div className={cn('flex h-full flex-col justify-center', className)}>{children}</div>
+  return (
+    <section id={id} className={cn('relative flex min-h-svh snap-start flex-col justify-center px-4 pt-[6.25rem] pb-6 sm:pt-[7rem] sm:pb-6', className)}>
+      <div className="absolute inset-x-0 top-[3.7rem] sm:top-[4.4rem]">
+        <Thoranam className="relative h-9 sm:h-10" />
+      </div>
+      {children}
+    </section>
   )
 }
 
 export function LuxDivider({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center justify-center gap-4', className)} aria-hidden="true">
-      <span className="hairline w-16 sm:w-28" />
-      <Mandala className="size-6 text-gold/80" />
-      <span className="hairline w-16 sm:w-28" />
+      <span className="hairline w-14 sm:w-24" />
+      <Mandala className="size-5 text-gold/80" />
+      <span className="hairline w-14 sm:w-24" />
     </div>
   )
 }
@@ -154,14 +186,14 @@ export function GlassCard({ children, className }: { children: ReactNode; classN
   )
 }
 
-/** Fixed background: deep night gradient, slowly drifting peacock/royal/rose glows, film grain. */
+/** Fixed background: warm parchment like the printed invitation, with soft bougainvillea, leaf and saffron light. */
 export function Atmosphere() {
   return (
     <div className="grain pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-night" aria-hidden="true">
-      <div className="animate-glow absolute -top-[20%] -left-[15%] size-[70vmax] rounded-full bg-[radial-gradient(circle,rgb(19_96_110/0.55),transparent_60%)]" />
-      <div className="animate-glow absolute -right-[20%] -bottom-[25%] size-[75vmax] rounded-full bg-[radial-gradient(circle,rgb(35_51_138/0.45),transparent_60%)] [animation-delay:-4s]" />
-      <div className="animate-glow absolute top-[35%] left-[40%] size-[45vmax] rounded-full bg-[radial-gradient(circle,rgb(194_37_92/0.14),transparent_60%)] [animation-delay:-7s]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(2_10_12/0.7))]" />
+      <div className="animate-glow absolute -top-[20%] -left-[15%] size-[70vmax] rounded-full bg-[radial-gradient(circle,rgb(224_69_123/0.13),transparent_60%)]" />
+      <div className="animate-glow absolute -right-[20%] -bottom-[25%] size-[75vmax] rounded-full bg-[radial-gradient(circle,rgb(63_138_79/0.11),transparent_60%)] [animation-delay:-4s]" />
+      <div className="animate-glow absolute top-[35%] left-[40%] size-[45vmax] rounded-full bg-[radial-gradient(circle,rgb(240_170_60/0.14),transparent_60%)] [animation-delay:-7s]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(200_160_100/0.18))]" />
     </div>
   )
 }

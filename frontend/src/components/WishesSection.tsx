@@ -3,7 +3,7 @@ import { HandHeart, Radio } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useWishes } from '../lib/useWishes'
-import { LuxHeading } from './Lux'
+import { LuxHeading, Screen } from './Lux'
 import Reveal from './Reveal'
 import WishCard from './WishCard'
 import WishForm from './WishForm'
@@ -68,27 +68,70 @@ export function WishesWall({ limit }: { limit?: number }) {
   )
 }
 
-export default function WishesSection({ full = false, n }: { full?: boolean; n?: number }) {
-  const { t, lang } = useLang()
+/** Home chapter: the blessing button, the live count and the newest wishes, swipeable. */
+function WishesPreview() {
+  const { t } = useLang()
+  const { wishes, total, live } = useWishes(8)
   return (
-    <section className="relative px-4 py-16 sm:py-24" id="wishes">
-      <div id="bless" className="scroll-mt-24" />
-      <LuxHeading n={n} title={lang === 'te' ? 'ఆశీర్వదించండి' : 'Bless the Couple'} te={lang === 'te' ? undefined : 'మీ ఆశీర్వాదాలు అందించండి'} />
-      {full ? (
-        <Reveal>
-          <WishForm />
-        </Reveal>
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="flex flex-col items-center gap-1">
+        <p className="foil display text-6xl tabular-nums">
+          <AnimatePresence mode="popLayout">
+            <motion.span key={total} initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="inline-block">
+              {total}
+            </motion.span>
+          </AnimatePresence>
+        </p>
+        <p className="eyebrow flex items-center gap-2">
+          {t('blessingsReceived')}
+          {live && <Radio className="size-3.5 animate-pulse text-emerald-300" />}
+        </p>
+      </div>
+      <div className="mt-5 text-center">
+        <Link to="/wishes#bless" className="btn-rose px-7 py-3.5">
+          <HandHeart className="size-4" /> {t('sendBlessings')}
+        </Link>
+      </div>
+      {wishes.length === 0 ? (
+        <p className="mt-6 text-center text-pearl/55 italic">{t('noWishes')}</p>
       ) : (
-        <div className="mb-12 text-center">
-          <Link to="/wishes#bless" className="btn-rose px-8 py-4">
-            <HandHeart className="size-4" /> {t('sendBlessings')}
+        <div className="-mx-4 mt-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
+          <div className="animate-marquee flex w-max gap-3 px-4 pb-2 hover:[animation-play-state:paused]" style={{ animationDuration: `${Math.max(24, wishes.length * 7)}s` }}>
+            {[...wishes, ...wishes].map((w, k) => (
+              <div key={k} className="w-[min(78vw,20rem)] shrink-0 [&>*]:h-full" aria-hidden={k >= wishes.length}>
+                <WishCard wish={w} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {total > 0 && (
+        <div className="mt-4 text-center">
+          <Link to="/wishes" className="font-display text-[0.62rem] tracking-[0.3em] text-gold-light/80 uppercase hover:text-gold-light">
+            {t('seeAll')} ({total}) →
           </Link>
         </div>
       )}
-      <div className={full ? 'mt-20' : ''}>
-        <h3 className="display mb-8 text-center text-4xl text-pearl">{t('wishesWall')}</h3>
-        <WishesWall limit={full ? undefined : 6} />
-      </div>
+    </div>
+  )
+}
+
+export default function WishesSection({ full = false, n }: { full?: boolean; n?: number }) {
+  const { lang } = useLang()
+  const heading = <LuxHeading n={n} title={lang === 'te' ? 'శుభాకాంక్షలు' : 'Wish the Couple'} te={lang === 'te' ? undefined : 'మీ శుభాకాంక్షలు అందించండి'} />
+  if (!full)
+    return (
+      <Screen id="wishes">
+        {heading}
+        <WishesPreview />
+      </Screen>
+    )
+  return (
+    <section className="relative" id="wishes">
+      {heading}
+      <Reveal>
+        <WishForm />
+      </Reveal>
     </section>
   )
 }

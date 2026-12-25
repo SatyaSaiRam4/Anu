@@ -10,6 +10,13 @@ export type Sections = {
   guest_uploads: boolean
 }
 
+export interface DeityPair {
+  he_url: string
+  he_te: string
+  she_url: string
+  she_te: string
+}
+
 export interface Settings {
   site_title: string
   site_tagline: string
@@ -24,6 +31,7 @@ export interface Settings {
   theme_primary: string
   theme_accent: string
   animations_enabled: boolean
+  deity_pairs?: DeityPair[]
   sections: Sections
   allow_downloads: boolean
   auto_approve_wishes: boolean
@@ -114,6 +122,7 @@ export interface WeddingEvent {
   time_label_te: string
   description: string
   description_te: string
+  image_url: string
   venue_id: number | null
   sort_order: number
 }

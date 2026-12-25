@@ -193,10 +193,10 @@ export function Corner({ className, style }: { className?: string; style?: CSSPr
 export function OrnateCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn('temple-frame relative rounded-[1.4rem] bg-ivory/90 p-6 sm:p-10', className)}>
-      <Corner className="absolute top-2 left-2 size-10 text-gold/80 sm:size-14" />
-      <Corner className="absolute top-2 right-2 size-10 text-gold/80 sm:size-14" style={{ transform: 'scaleX(-1)' }} />
-      <Corner className="absolute bottom-2 left-2 size-10 text-gold/80 sm:size-14" style={{ transform: 'scaleY(-1)' }} />
-      <Corner className="absolute right-2 bottom-2 size-10 text-gold/80 sm:size-14" style={{ transform: 'scale(-1,-1)' }} />
+      <Corner className="absolute top-2 left-2 size-10 text-gold-light sm:size-14" />
+      <Corner className="absolute top-2 right-2 size-10 text-gold-light sm:size-14" style={{ transform: 'scaleX(-1)' }} />
+      <Corner className="absolute bottom-2 left-2 size-10 text-gold-light sm:size-14" style={{ transform: 'scaleY(-1)' }} />
+      <Corner className="absolute right-2 bottom-2 size-10 text-gold-light sm:size-14" style={{ transform: 'scale(-1,-1)' }} />
       <div className="relative">{children}</div>
     </div>
   )

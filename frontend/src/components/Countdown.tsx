@@ -63,7 +63,7 @@ export default function Countdown({ iso, compact }: { iso: string; compact?: boo
                   <Digit key={j} d={d} />
                 ))}
             </span>
-            <span className="mt-1.5 font-display text-[0.55rem] tracking-[0.25em] text-gold/80 uppercase sm:text-[0.62rem]">{label}</span>
+            <span className="mt-1.5 font-display text-[0.55rem] tracking-[0.25em] text-gold-light uppercase sm:text-[0.62rem]">{label}</span>
           </div>
           {i < 3 && <span className={cn('font-display text-gold/40', compact ? 'pt-2.5 text-xl' : 'pt-3 text-2xl sm:pt-5 sm:text-4xl')}>:</span>}
         </div>

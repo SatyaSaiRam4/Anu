@@ -11,6 +11,7 @@
     "muhurtham_label_te": "29-12-2026, మంగళవారం రాత్రి గం|| 03:01 ని||లకు (తెల్లవారితే బుధవారం)",
     "theme_primary": "#c2255c",
     "theme_accent": "#d8b46a",
+    "auto_approve_wishes": true,
     "share_title": "Naga Subrahmanyam weds Anusha · 29 December 2026",
     "share_description": "యడ్ల వారి పెళ్లిసందడి — You are warmly invited. Open the invitation and send your blessings."
   },
@@ -53,17 +54,6 @@
     }
   ],
   "events": [
-    {
-      "kind": "haldi",
-      "name": "Haldi",
-      "name_te": "పసుపు వేడుక",
-      "starts_at": "2026-12-26T00:00:00+05:30",
-      "time_label": "",
-      "time_label_te": "",
-      "description": "",
-      "description_te": "",
-      "sort_order": 1
-    },
     {
       "kind": "pellikuthuru",
       "name": "Pellikuthuru",

@@ -15,8 +15,8 @@ type P = {
   life: number
 }
 
-const GOLD = ['#f6e2a6', '#d8b46a', '#fff1c9', '#e9cf8e']
-const PETAL = ['#d6336c', '#e0457b', '#c2255c', '#f06595', '#f6e2a6']
+const GOLD = ['#c9973a', '#b8862b', '#e0a84a', '#d4a64a']
+const PETAL = ['#d6336c', '#e0457b', '#c2255c', '#f28a0c', '#f7b916']
 
 /** Trigger a burst of petals + gold from anywhere. */
 // eslint-disable-next-line react-refresh/only-export-components

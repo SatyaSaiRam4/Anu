@@ -1,0 +1,57 @@
+Photographs used for the decorations (from Wikimedia Commons).
+The cut-out / edited versions in this folder are shared under the same licence as each original.
+
+lamp.webp, lamp-glow.webp
+  "Lamp of kerala" by Chriz4chriz, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Lamp_of_kerala.jpg
+
+mango-leaf-1.webp, mango-leaf-2.webp
+  "மாவிலை" and "மாவிலை 2" by AMALAN619, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:%E0%AE%AE%E0%AE%BE%E0%AE%B5%E0%AE%BF%E0%AE%B2%E0%AF%88.JPG
+
+banana-leaf.webp
+  "Banana Leaf closeup" by Althaf Hussain, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Banana_Leaf_closeup.jpg
+
+marigold-orange.webp
+  "Aztec Marigold Tagetes erecta" by HitroMilanese, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Aztec_Marigold_Tagetes_erecta.jpg
+
+marigold-yellow.webp
+  "Yellow Marigold along Barbara Lane" by Famartin, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2023-08-03_09_36_31_Yellow_Marigold_along_Barbara_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg
+
+../gods/krishna.webp, ../gods/radha.webp
+  From the family's own invitation artwork, sharpened with an AI upscaler.
+  More divine couples can be uploaded from Admin → Settings → "God images beside the card".
+
+bougainvillea-1.webp
+  "Beautiful leaves with many flowers" by Smdelhi2020, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Beautiful_leaves_with_many_flowers.jpg
+
+bougainvillea-2.webp
+  "Bougainvillea 01" by Indrajit Das, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Bougainvillea_01.jpg
+
+lantern.webp
+  "Brass lamp in the lobby of Fort terekhol heritage hotel" by Deepak Patil, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Brass_lamp_in_the_lobby_of_Fort_terekhol_heritage_hotel_-_panoramio.jpg
+
+mango-garland-long.webp, mango-garland-short.webp
+  Composed from the mango-leaf photographs by AMALAN619 above (CC BY-SA 3.0).
+
+parrot-single.webp, parrot-perch.webp
+  "Adult Rose-ringed Parakeet" by Akash Satpathy, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adult_Rose-ringed_Parakeet.jpg
+
+squirrel-run.webp, squirrel-sit.webp
+  "Indian palm squirrel at Madhurawada 01 / 02" by Adityamadhav83, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:(Funambulus_palmarum)_Indian_palm_squirrel_at_Madhurawada_01.JPG
+
+parrot-flyup.webp
+  "Roseringed parakeet 01" by Gowthaman k.a, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Roseringed_parakeet_01.jpg
+
+parrot-flydown.webp
+  "Rose-ringed parakeet in flight" by Rison Thumboor, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Rose-ringed_parakeet_in_flight_(23298645544).jpg

@@ -182,7 +182,8 @@ def _save_wish(db, request, guest_name, message, relationship, language, photo_b
     if not s.sections.get("wishes", True):
         raise HTTPException(403, "Wishes are currently closed.")
     stored = store_image(db, photo_bytes) if photo_bytes else None
-    status = "approved" if s.auto_approve_wishes else "pending"
+    # there is no moderation screen: every wish is published straight away
+    status = "approved"
     w = GuestWish(
         guest_name=guest_name,
         relationship_label=relationship,

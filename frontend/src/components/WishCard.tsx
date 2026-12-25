@@ -31,7 +31,7 @@ export default function WishCard({ wish, large = false, className }: { wish: Wis
         {wish.photo_thumb_url ? (
           <img src={wish.photo_thumb_url} alt={wish.guest_name} loading="lazy" className={cn('shrink-0 rounded-full object-cover ring-2 ring-gold/60', large ? 'size-20' : 'size-11')} />
         ) : (
-          <span className={cn('foil-bg flex shrink-0 items-center justify-center rounded-full font-display text-night', large ? 'size-20 text-3xl' : 'size-11 text-lg')}>
+          <span className={cn('foil-bg flex shrink-0 items-center justify-center rounded-full font-display text-maroon-deep', large ? 'size-20 text-3xl' : 'size-11 text-lg')}>
             {initials(wish.guest_name)}
           </span>
         )}

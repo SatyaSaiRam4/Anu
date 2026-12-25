@@ -55,6 +55,8 @@ class WeddingSettings(TimestampMixin, Base):
     theme_accent: Mapped[str] = mapped_column(String(20), default="#b8892c")
     animations_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     sections: Mapped[dict] = mapped_column(JSONB, default=dict)
+    # divine couples shown beside the card: [{he_url, he_te, she_url, she_te}]
+    deity_pairs: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     allow_downloads: Mapped[bool] = mapped_column(Boolean, default=True)
     auto_approve_wishes: Mapped[bool] = mapped_column(Boolean, default=False)
     guest_uploads_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -139,6 +141,7 @@ class WeddingEvent(TimestampMixin, Base):
     time_label_te: Mapped[str] = mapped_column(String(200), default="", server_default="")
     description: Mapped[str] = mapped_column(Text, default="")
     description_te: Mapped[str] = mapped_column(Text, default="")
+    image_url: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     venue_id: Mapped[int | None] = mapped_column(
         ForeignKey("wedding_venues.id", ondelete="SET NULL"), index=True
     )

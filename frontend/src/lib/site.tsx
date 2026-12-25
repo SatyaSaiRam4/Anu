@@ -14,6 +14,8 @@ interface SiteCtx {
 
 const Ctx = createContext<SiteCtx | null>(null)
 
+const DEFAULT_MUSIC = '/media/wedding-music.m4a'
+
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [site, setSite] = useState<Site | null>(null)
   const [error, setError] = useState(false)
@@ -51,14 +53,16 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     document.title = names ? `${names} · ${s.site_title}` : `${s.site_title} – ${s.site_tagline}`
   }, [site])
 
-  const musicUrl = site?.settings.sections.music ? site.settings.music_url : ''
+  // The family's own invitation music plays unless the admin sets another track or turns music off.
+  const musicUrl = site?.settings.sections.music ? site.settings.music_url || DEFAULT_MUSIC : ''
+  const userPaused = useRef(false)
 
   useEffect(() => {
     if (!musicUrl) return
     const a = new Audio(musicUrl)
     a.loop = true
-    a.volume = 0.45
-    a.preload = 'none'
+    a.volume = 0.4
+    a.preload = 'auto'
     a.onplay = () => setPlaying(true)
     a.onpause = () => setPlaying(false)
     audio.current = a
@@ -69,14 +73,35 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, [musicUrl])
 
   const play = useCallback(() => {
+    userPaused.current = false
     audio.current?.play().catch(() => setPlaying(false))
   }, [])
   const toggle = useCallback(() => {
     const a = audio.current
     if (!a) return
-    if (a.paused) a.play().catch(() => undefined)
-    else a.pause()
+    if (a.paused) {
+      userPaused.current = false
+      a.play().catch(() => undefined)
+    } else {
+      userPaused.current = true
+      a.pause()
+    }
   }, [])
+
+  // Browsers allow sound only after the visitor interacts, so start the music on
+  // the first tap, key press or scroll anywhere, and keep it going unless they pause it.
+  useEffect(() => {
+    if (!musicUrl) return
+    const kick = () => {
+      const a = audio.current
+      if (!a || !a.paused || userPaused.current) return
+      a.play().then(stop).catch(() => undefined)
+    }
+    const evs = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const
+    const stop = () => evs.forEach((e) => window.removeEventListener(e, kick))
+    evs.forEach((e) => window.addEventListener(e, kick, { passive: true }))
+    return stop
+  }, [musicUrl])
 
   const value = useMemo<SiteCtx>(
     () => ({

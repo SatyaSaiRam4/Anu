@@ -1,14 +1,15 @@
 import gsap from 'gsap'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
 import { Lantern, Mandala } from './Lux'
 import { burstPetals } from './Petals'
+import { Thoranam } from './Decor'
 
 const velvet = {
   backgroundImage: [
     'linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%, transparent 70%, rgb(0 0 0 / 0.55))',
-    'repeating-linear-gradient(90deg, #0d1650 0px, #1d2b7d 22px, #2a3a9a 34px, #18246c 52px, #0d1650 70px)',
+    'repeating-linear-gradient(90deg, #4a0f18 0px, #7a1f2b 22px, #9a2a3a 34px, #651a26 52px, #4a0f18 70px)',
   ].join(','),
 }
 
@@ -22,14 +23,14 @@ function Curtain({ side }: { side: 'l' | 'r' }) {
         style={{ backgroundImage: 'repeating-linear-gradient(180deg, #d8b46a 0 6px, transparent 6px 12px)' }}
       />
       {/* valance */}
-      <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0a1240] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#3a0a12] to-transparent" />
     </div>
   )
 }
 
 export default function Intro({ onDone }: { onDone: () => void }) {
-  const { t, pick } = useLang()
-  const { settings, couple } = useSiteData()
+  const { t, pick, lang } = useLang()
+  const { couple } = useSiteData()
   const { motion, music } = useSite()
   const root = useRef<HTMLDivElement>(null)
   const [leaving, setLeaving] = useState(false)
@@ -56,11 +57,22 @@ export default function Intro({ onDone }: { onDone: () => void }) {
     const tl = gsap.timeline({ onComplete: onDone })
     tl.to(root.current!.querySelector('.intro-content'), { opacity: 0, scale: 1.08, filter: 'blur(6px)', duration: 0.6, ease: 'power2.in' })
       .add(() => burstPetals(), '-=0.1')
-      .to(root.current!.querySelector('.curtain-l'), { xPercent: -100, duration: 1.6, ease: 'power3.inOut' }, '-=0.15')
-      .to(root.current!.querySelector('.curtain-r'), { xPercent: 100, duration: 1.6, ease: 'power3.inOut' }, '<')
+      .to(root.current!.querySelector('.curtain-l'), { xPercent: -100, scaleX: 0.85, transformOrigin: '0% 50%', duration: 1.8, ease: 'power3.inOut' }, '-=0.15')
+      .to(root.current!.querySelector('.curtain-r'), { xPercent: 100, scaleX: 0.85, transformOrigin: '100% 50%', duration: 1.8, ease: 'power3.inOut' }, '<')
+      .to(root.current!.querySelector('.intro-valance'), { yPercent: -110, duration: 1.2, ease: 'power2.in' }, '-=0.9')
       .to(root.current!.querySelectorAll('.intro-lantern'), { y: -260, duration: 1, ease: 'power2.in' }, '<')
-      .to(root.current!, { backgroundColor: 'rgba(5,20,23,0)', duration: 0.8 }, '-=0.9')
+      .to(root.current!, { backgroundColor: 'rgba(251,245,234,0)', duration: 0.8 }, '-=0.9')
   }
+
+  // open by itself once the greeting has been shown; tapping the button opens it sooner
+  const openRef = useRef(open)
+  useLayoutEffect(() => {
+    openRef.current = open
+  })
+  useEffect(() => {
+    const id = setTimeout(() => openRef.current(), motion ? 4200 : 1500)
+    return () => clearTimeout(id)
+  }, [motion])
 
   const skip = () => {
     if (leaving) return
@@ -76,42 +88,89 @@ export default function Intro({ onDone }: { onDone: () => void }) {
       <Curtain side="l" />
       <Curtain side="r" />
 
-      <Lantern className="intro-lantern absolute top-0 left-[8%] w-10 sm:left-[18%] sm:w-14" />
-      <Lantern className="intro-lantern absolute top-0 right-[8%] w-10 sm:right-[18%] sm:w-14" />
-      <Lantern className="intro-lantern absolute top-0 left-[28%] hidden w-9 opacity-80 sm:block" />
-      <Lantern className="intro-lantern absolute top-0 right-[28%] hidden w-9 opacity-80 sm:block" />
+      {/* theatre valance with gold fringe and a mango-leaf thoranam */}
+      <div className="intro-valance absolute inset-x-0 top-0 z-10">
+        <div className="h-10 bg-[linear-gradient(180deg,#3a0a12,#6a1624)] shadow-[0_8px_20px_rgb(0_0_0/0.35)] sm:h-14" />
+        <div className="h-2 foil-bg" />
+        <div className="h-3 opacity-90" style={{ backgroundImage: 'repeating-linear-gradient(90deg, #c9973a 0 3px, transparent 3px 7px)' }} />
+        <Thoranam className="relative -mt-1 h-12 sm:h-16" />
+      </div>
 
-      <button onClick={skip} className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-20 rounded-full px-3 py-1.5 font-display text-[0.62rem] tracking-[0.3em] text-gold-light/70 uppercase hover:text-gold-light">
+      <Lantern className="intro-lantern absolute top-16 left-[6%] z-10 w-9 sm:left-[16%] sm:w-12" />
+      <Lantern className="intro-lantern absolute top-16 right-[6%] z-10 w-9 sm:right-[16%] sm:w-12" />
+
+      <button onClick={skip} className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 rounded-full bg-black/25 px-3 py-1.5 font-display text-[0.62rem] tracking-[0.3em] text-[#f6e2a6] uppercase hover:bg-black/40">
         {t('skip')}
       </button>
 
-      <div className="intro-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-        <div className="pointer-events-none absolute top-1/2 left-1/2 size-[min(130vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(5_20_23/0.92)_0%,rgb(5_20_23/0.75)_45%,transparent_70%)]" />
+      <div className="intro-content relative z-[5] flex h-full flex-col items-center justify-center px-6 pt-16 text-center">
+        {/* spotlight on the stage */}
+        <div className="pointer-events-none absolute top-1/2 left-1/2 size-[min(125vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_250_238/0.98)_0%,rgb(251_241_222/0.92)_42%,rgb(251_241_222/0.0)_70%)]" />
         <div className="relative flex items-center justify-center">
-          <Mandala className="intro-mandala absolute size-[min(108vw,600px)] text-gold/35" />
-          <div className="relative flex max-w-md flex-col items-center py-10">
-            <p className="intro-fade font-telugu text-[0.95rem] tracking-wide text-gold-light/90">{t('invocation')}</p>
-            <h1 className="intro-fade foil mt-5 font-telugu-display text-[2.7rem] leading-tight sm:text-6xl">
-              {settings.site_tagline_te || settings.site_title}
+          <Mandala className="intro-mandala absolute size-[min(100vw,560px)] text-gold/30" />
+          <div className="relative flex max-w-md flex-col items-center">
+            <img src="/media/deco-ganesha.webp" alt="" className="intro-fade h-[clamp(5rem,15svh,8.5rem)] w-auto" />
+            <p className="intro-fade mt-1 font-telugu text-[0.95rem] text-gold-light">శ్రీ గణేశాయ నమః</p>
+            <Namaste className="intro-fade mt-4 h-[clamp(4rem,11svh,6rem)] w-auto" />
+            <h1 className="intro-fade mt-2 leading-tight">
+              <span className="foil block font-telugu-display text-[clamp(2.4rem,7svh,3.6rem)]">నమస్కారం</span>
+              <span className="mt-1 block font-display text-[0.8rem] tracking-[0.5em] text-gold-light uppercase">Namaste · Welcome</span>
             </h1>
-            {settings.site_tagline && (
-              <p className="intro-fade mt-1 font-display text-[0.7rem] tracking-[0.45em] text-gold/80 uppercase">{settings.site_tagline}</p>
-            )}
             {groom && bride && (
-              <p className="intro-fade mt-7 font-script text-[2.5rem] leading-none text-pearl sm:text-5xl">
-                {groom.split(' ')[0]} <span className="font-serif italic font-light text-gold">&amp;</span> {bride.split(' ')[0]}
+              <p className="intro-fade mt-4 text-pearl/80">
+                <span className="italic">{lang === 'te' ? 'వివాహ మహోత్సవానికి సాదర ఆహ్వానం' : 'to the wedding celebration of'}</span>
+                <span className="mt-1 block font-script text-[clamp(2.2rem,6svh,3rem)] leading-none text-pearl">
+                  {groom.split(' ')[0]} <span className="font-serif font-light text-rose italic">&amp;</span> {bride.split(' ')[0]}
+                </span>
               </p>
             )}
-            <div className="intro-fade mt-3 hairline w-40" />
-            <div className="intro-cta mt-9">
+            <div className="intro-cta mt-7">
               <button onClick={open} className="btn-lux px-8 py-4">
                 {t('openInvitation')}
               </button>
-              <p className="mt-4 text-sm text-pearl/45 italic">{t('tapToOpen')}</p>
+              <p className="mt-3 text-sm text-pearl/55 italic">{t('tapToOpen')} · ♪</p>
             </div>
           </div>
         </div>
       </div>
     </div>
+  )
+}
+
+/** Hands folded in namaskaram, with bangles. */
+function Namaste({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 110" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="nm-skin" x1="0" x2="1">
+          <stop offset="0" stopColor="#c98a5a" />
+          <stop offset=".5" stopColor="#e3ab7c" />
+          <stop offset="1" stopColor="#c98a5a" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="48" r="44" fill="#f6dc9a" opacity=".35" />
+      {/* palms pressed together, fingers up */}
+      <path d="M50 6 C57 8 61 24 61 44 C61 60 65 74 69 90 L31 90 C35 74 39 60 39 44 C39 24 43 8 50 6Z" fill="url(#nm-skin)" stroke="#9a5f34" strokeWidth="1.2" />
+      <path d="M50 8 V88" stroke="#9a5f34" strokeWidth="1" />
+      {/* finger lines */}
+      <path d="M44 22 q-2 10 -1 20 M56 22 q2 10 1 20 M41 34 q-1 8 0 14 M59 34 q1 8 0 14" fill="none" stroke="#9a5f34" strokeWidth=".8" opacity=".7" />
+      {/* thumbs */}
+      <path d="M41 56 C45 50 49 52 49 60 M59 56 C55 50 51 52 51 60" fill="none" stroke="#9a5f34" strokeWidth="1.1" />
+      {/* henna dots */}
+      <circle cx="45" cy="68" r="1.6" fill="#7a2e10" />
+      <circle cx="55" cy="68" r="1.6" fill="#7a2e10" />
+      {/* bangles */}
+      {[90, 96, 102].map((y, i) => (
+        <g key={y}>
+          <rect x={29 - i} y={y - 3} width={18 + i} height="4.5" rx="2.2" fill={i === 1 ? '#c2255c' : '#d4a64a'} />
+          <rect x={53} y={y - 3} width={18 + i} height="4.5" rx="2.2" fill={i === 1 ? '#c2255c' : '#d4a64a'} />
+        </g>
+      ))}
+      {/* a few marigold petals */}
+      <circle cx="22" cy="30" r="3" fill="#f28a0c" />
+      <circle cx="80" cy="26" r="3" fill="#f7b916" />
+      <circle cx="16" cy="62" r="2.4" fill="#e0457b" />
+      <circle cx="85" cy="60" r="2.4" fill="#f28a0c" />
+    </svg>
   )
 }

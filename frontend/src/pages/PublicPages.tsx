@@ -1,23 +1,41 @@
 import CoupleSection from '../components/CoupleSection'
 import EventsSection from '../components/EventsSection'
 import GallerySection from '../components/GallerySection'
-import Hero from '../components/Hero'
+import { AnimatePresence } from 'framer-motion'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { WishesStage } from '../components/BlessingsCarousel'
+import Book, { CardPage, Stage, useWide, type BookPageDef } from '../components/Book'
+import Hero, { BackCover } from '../components/Hero'
 import InvitationSection, { InvitationFilm } from '../components/InvitationSection'
 import VenueSection from '../components/VenueSection'
 import WishesSection from '../components/WishesSection'
 import { useSiteData } from '../lib/site'
 
+const VIEWS = { '#map': 'map', '#video': 'video', '#wishes': 'wishes', '#blessings': 'wishes' } as const
+
 export function HomePage() {
-  const { sections } = useSiteData().settings
+  const { settings, events } = useSiteData()
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const sec = settings.sections
+  const view = VIEWS[hash as keyof typeof VIEWS]
+  const wide = useWide()
+  const pages: BookPageDef[] = [
+    { id: 'home', node: <Hero />, cover: true },
+    ...(sec.couple ? [{ id: 'couple', node: <CoupleSection /> }] : []),
+    ...(sec.events && events.length ? [{ id: 'events', node: <EventsSection /> }] : []),
+    { id: 'invited-by', node: <BackCover /> },
+  ]
   return (
     <>
-      <Hero />
-      {sections.couple && <CoupleSection n={1} />}
-      {sections.events && <EventsSection n={2} />}
-      {sections.invitation && <InvitationFilm n={3} />}
-      {sections.venue && <VenueSection n={4} />}
-      {sections.wishes && <WishesSection n={5} />}
-      {sections.gallery && <GallerySection n={6} />}
+      <Book pages={pages} />
+      <AnimatePresence>
+        {view && (
+          <Stage key={view} title={view} onBack={() => navigate('/')}>
+            {view === 'map' ? <VenueSection /> : view === 'video' ? <InvitationFilm n={3} /> : <WishesStage cardWidth={wide ? 'min(70%, 52rem)' : '84%'} />}
+          </Stage>
+        )}
+      </AnimatePresence>
     </>
   )
 }
@@ -47,10 +65,9 @@ export function GalleryPage() {
 
 export function WishesPage() {
   return (
-    <>
-      <Spacer />
+    <CardPage>
       <WishesSection full />
-    </>
+    </CardPage>
   )
 }
 

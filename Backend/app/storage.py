@@ -73,8 +73,9 @@ def process_image(data: bytes) -> tuple[bytes, bytes, int, int]:
         raise HTTPException(400, "That file is not a supported image.")
     if img.mode not in ("RGB", "RGBA"):
         img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-    full, w, h = _encode(img, 2000, 84)
-    thumb, _, _ = _encode(img, 640, 78)
+    # kept small on purpose: many guests upload photos and storage is limited
+    full, w, h = _encode(img, 1280, 74)
+    thumb, _, _ = _encode(img, 480, 66)
     return full, thumb, w, h
 
 
@@ -121,7 +122,7 @@ def store_image(db: Session, data: bytes) -> StoredImage:
     full, thumb, w, h = process_image(data)
     if _cloudinary_ready:
         url = _store_cloudinary(full, "image")
-        thumb_url = url.replace("/upload/", "/upload/c_limit,w_640,q_auto,f_auto/", 1)
+        thumb_url = url.replace("/upload/", "/upload/c_limit,w_480,q_auto,f_auto/", 1)
         return StoredImage(url, thumb_url, w, h)
     return StoredImage(_store_db(db, full, "image/webp"), _store_db(db, thumb, "image/webp"), w, h)
 

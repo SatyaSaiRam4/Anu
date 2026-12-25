@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, Download, ImagePlus, LoaderCircle, Send, Share2, X } from 'lucide-react'
+import { Camera, Eye, ImagePlus, LoaderCircle, Send, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { errorMessage, upload } from '../lib/api'
-import { downloadNode } from '../lib/download'
 import { useLang } from '../lib/i18n'
 import { useToast } from '../lib/toast'
-import { compressImage, hasTelugu, nativeShare, siteUrl, whatsappShare } from '../lib/utils'
-import BlessingCard from './BlessingCard'
+import { compressImage, hasTelugu } from '../lib/utils'
 import { GlassCard, Mandala } from './Lux'
+import LiveCamera, { canUseLiveCamera } from './LiveCamera'
 import { burstPetals } from './Petals'
 
 interface Done {
@@ -19,16 +19,17 @@ interface Done {
 }
 
 export default function WishForm() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const toast = useToast()
   const [name, setName] = useState(() => localStorage.getItem('pv-guest-name') || '')
   const [relationship, setRelationship] = useState('')
   const [message, setMessage] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
+  const [camOpen, setCamOpen] = useState(false)
+  const captureLabel = useRef<HTMLLabelElement>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [done, setDone] = useState<Done | null>(null)
   const [honeypot, setHoneypot] = useState('')
-  const cardRef = useRef<HTMLDivElement>(null)
 
   const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : ''), [photo])
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
@@ -50,7 +51,7 @@ export default function WishForm() {
       fd.append('message', message.trim())
       fd.append('language', hasTelugu(message) ? 'te' : 'en')
       fd.append('website', honeypot)
-      if (photo) fd.append('photo', await compressImage(photo, 1600))
+      if (photo) fd.append('photo', await compressImage(photo, 1280, 0.8))
       const r = await upload<{ status: string }>('/wishes', fd, setProgress)
       localStorage.setItem('pv-guest-name', name.trim())
       setDone({ name: name.trim(), relationship: relationship.trim(), message: message.trim(), photo: preview || undefined, status: r.status })
@@ -63,19 +64,6 @@ export default function WishForm() {
     }
   }
 
-  const reset = () => {
-    setDone(null)
-    setMessage('')
-    setRelationship('')
-    setPhoto(null)
-  }
-
-  const share = async () => {
-    const url = siteUrl('/wishes')
-    const text = `${t('shareText')} ${url}`
-    if (!(await nativeShare({ text, url }))) whatsappShare(text)
-  }
-
   return (
     <AnimatePresence mode="wait">
       {done ? (
@@ -83,22 +71,11 @@ export default function WishForm() {
           <Mandala className="animate-spin-slow mx-auto size-24 text-gold" />
           <h3 className="foil mt-4 font-script text-5xl">{t('thankYou')}</h3>
           {done.status !== 'approved' && <p className="mt-2 text-pearl/65">{t('pendingNote')}</p>}
-          <div className="mt-6 flex justify-center overflow-x-auto">
-            <div className="shadow-2xl">
-              <BlessingCard ref={cardRef} {...done} />
-            </div>
+          <div className="mt-8">
+            <Link to="/#wishes" className="btn-lux px-8 py-4">
+              <Eye className="size-4" /> {lang === 'te' ? 'శుభాకాంక్షలు చూడండి' : 'View the wishes'}
+            </Link>
           </div>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button className="btn-lux" onClick={() => cardRef.current && downloadNode(cardRef.current, `blessing-${done.name.replace(/\s+/g, '-').toLowerCase()}.png`)}>
-              <Download className="size-4" /> {t('downloadCard')}
-            </button>
-            <button className="btn-glass" onClick={share}>
-              <Share2 className="size-4" /> {t('shareWhatsApp')}
-            </button>
-          </div>
-          <button className="mt-5 text-gold-light underline underline-offset-4" onClick={reset}>
-            {t('blessAgain')}
-          </button>
         </motion.div>
       ) : (
         <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -128,6 +105,7 @@ export default function WishForm() {
               {/* honeypot (hidden from humans) */}
               <input tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="website" />
 
+              <LiveCamera open={camOpen} onClose={() => setCamOpen(false)} onPhoto={(f) => pickFile(f)} onFail={() => captureLabel.current?.querySelector('input')?.click()} />
               <div>
                 <p className="label-dark">{t('addPhoto')}</p>
                 {preview ? (
@@ -139,7 +117,13 @@ export default function WishForm() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="btn-glass cursor-pointer px-3 py-3.5 text-[0.66rem] tracking-[0.1em]">
+                    {/* live camera where available; the phone's own camera picker otherwise */}
+                    {canUseLiveCamera() ? (
+                      <button type="button" onClick={() => setCamOpen(true)} className="btn-glass px-3 py-3.5 text-[0.66rem] tracking-[0.1em]">
+                        <Camera className="size-4" /> {t('takePhoto')}
+                      </button>
+                    ) : null}
+                    <label ref={captureLabel} className={canUseLiveCamera() ? 'hidden' : 'btn-glass cursor-pointer px-3 py-3.5 text-[0.66rem] tracking-[0.1em]'}>
                       <Camera className="size-4" /> {t('takePhoto')}
                       <input type="file" accept="image/*" capture="user" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
                     </label>

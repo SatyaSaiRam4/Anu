@@ -252,7 +252,7 @@ export async function compressImage(file: File, maxSide = 2200, quality = 0.86):
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
-    if (scale === 1 && file.size < 1.5 * 1024 * 1024) return file
+    if (scale === 1 && file.size < 400 * 1024) return file
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(bmp.width * scale)
     canvas.height = Math.round(bmp.height * scale)

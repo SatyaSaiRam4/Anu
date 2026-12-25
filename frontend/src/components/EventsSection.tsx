@@ -1,6 +1,5 @@
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { CalendarPlus, Clock, MapPin } from 'lucide-react'
-import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { eventKind } from '../lib/eventKinds'
 import { useLang } from '../lib/i18n'
@@ -8,7 +7,8 @@ import { useSite, useSiteData } from '../lib/site'
 import type { Venue, WeddingEvent } from '../lib/types'
 import { useNow } from '../lib/useNow'
 import { cn, downloadIcs, eventStatus, eventWhen, IST, orderEvents, venueAddress, type EventStatus } from '../lib/utils'
-import { LuxHeading, Mandala } from './Lux'
+import EventArt from './EventArt'
+import { LuxHeading, Screen } from './Lux'
 
 function istHour(iso: string): number {
   return Number(new Date(iso).toLocaleString('en-GB', { timeZone: IST, hour: '2-digit', hour12: false }))
@@ -36,7 +36,7 @@ function StatusPill({ status }: { status: EventStatus }) {
   )
 }
 
-function EventCard({ e, venue }: { e: WeddingEvent; venue: Venue | undefined }) {
+function EventCard({ e, venue, i, roomy }: { e: WeddingEvent; venue: Venue | undefined; i: number; roomy: boolean }) {
   const { t, pick, lang } = useLang()
   const { motion: on } = useSite()
   const now = useNow()
@@ -50,66 +50,62 @@ function EventCard({ e, venue }: { e: WeddingEvent; venue: Venue | undefined }) 
   // Telugu days run sunrise to sunrise: a 3 AM muhurtham belongs to the previous night.
   const shown = e.starts_at ? new Date(new Date(e.starts_at).getTime() - (istHour(e.starts_at) < 5 && istHour(e.starts_at) > 0 ? 6 * 3600_000 : 0)) : null
   const day = shown?.toLocaleDateString('en-IN', { timeZone: IST, day: '2-digit' })
-  const mon = shown?.toLocaleDateString('en-IN', { timeZone: IST, month: 'short' })
-  const wd = shown?.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { timeZone: IST, weekday: 'short' })
+  const mon = shown?.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { timeZone: IST, month: 'short' })
+  const main = venue?.is_primary || e.kind === 'muhurtham'
 
   return (
     <motion.li
-      initial={on ? { opacity: 0, y: 36 } : false}
+      initial={on ? { opacity: 0, y: 24 } : false}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('relative grid grid-cols-[3.5rem_1fr] gap-3 sm:grid-cols-[6.5rem_1fr] sm:gap-6', status === 'done' && 'opacity-60')}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.7, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        'glass grid items-center rounded-2xl',
+        // with only a few events each card is drawn larger so the list fills the page
+        roomy
+          ? 'grid-cols-[4.4rem_1fr_auto] gap-3.5 p-3 pr-3.5 sm:grid-cols-[5.4rem_1fr_auto] sm:gap-5 sm:p-3.5 sm:pr-4'
+          : 'grid-cols-[3.6rem_1fr_auto] gap-3 p-2.5 pr-3 sm:grid-cols-[3.9rem_1fr_auto] sm:gap-4 sm:p-2',
+        main && 'border-gold/60 shadow-[0_0_40px_-18px_rgb(216_180_106/0.9)]',
+        status === 'done' && 'opacity-55',
+      )}
     >
-      {/* date column on the rail */}
-      <div className="relative z-10 flex flex-col items-center pt-5">
-        <span className="relative flex size-12 items-center justify-center rounded-full border border-gold/60 bg-night shadow-[0_0_28px_-4px_var(--glow)]" style={{ ['--glow' as string]: kind.color }}>
-          <Icon className="size-5" style={{ color: kind.color }} />
+      {/* picture of the ceremony, with its date pinned on */}
+      <div className="relative">
+        <EventArt kind={e.kind} image={e.image_url} alt={name} className={cn('aspect-[4/5] w-full rounded-t-[999px] rounded-b-xl border-2', main ? 'border-gold' : 'border-gold/40')} />
+        <span className={cn('absolute -right-1.5 -bottom-1.5 flex min-w-8 flex-col items-center rounded-lg px-1 py-0.5 leading-none shadow', main ? 'foil-bg text-maroon-deep' : 'border border-gold/40 bg-white text-gold-light')}>
+          {day ? (
+            <>
+              <span className="font-serif text-base">{day}</span>
+              <span className={cn('font-display text-[0.45rem] tracking-[0.15em] uppercase', lang === 'te' && 'font-telugu tracking-normal')}>{mon}</span>
+            </>
+          ) : (
+            <Icon className="my-0.5 size-3.5" />
+          )}
         </span>
-        {day ? (
-          <div className="mt-3 hidden text-center sm:block">
-            <p className="foil display text-5xl leading-none">{day}</p>
-            <p className="mt-1 font-display text-[0.6rem] tracking-[0.3em] text-gold/80 uppercase">
-              {mon} · {wd}
-            </p>
-          </div>
-        ) : (
-          <Mandala className="mt-3 hidden size-10 text-gold/40 sm:block" />
+      </div>
+
+      {/* what, when, where */}
+      <div className="min-w-0">
+        <h3 className="flex items-baseline gap-2 leading-tight">
+          <span className={cn('text-pearl', roomy ? 'text-[1.25rem] leading-tight sm:truncate sm:text-[1.75rem]' : 'truncate text-[1.15rem] sm:text-2xl', lang === 'te' && (roomy ? 'font-telugu text-lg sm:text-2xl' : 'font-telugu text-base sm:text-xl'))}>{name}</span>
+          {alt && alt !== name && <span className={cn('hidden truncate text-sm text-pearl/45 min-[400px]:inline', lang !== 'te' && 'font-telugu')}>{alt}</span>}
+        </h3>
+        <p className={cn('mt-0.5 flex items-center gap-1.5 leading-snug text-pearl/75', roomy ? 'mt-1 text-[0.88rem] sm:text-base' : 'text-[0.8rem] sm:text-sm', lang === 'te' && 'font-telugu')}>
+          <Clock className="size-3.5 shrink-0 text-gold" />
+          <span className={roomy ? undefined : 'truncate'}>{when || t('dateSoon')}</span>
+        </p>
+        {note && <p className={cn('truncate pl-5 text-[0.72rem] text-pearl/50', lang === 'te' && 'font-telugu')}>{note}</p>}
+        {venue && (
+          <Link to={`/location#venue-${venue.id}`} className={cn('mt-0.5 flex items-center gap-1.5 text-pearl/65 transition hover:text-gold-light', roomy ? 'text-[0.88rem] sm:text-base' : 'text-[0.8rem] sm:text-sm', lang === 'te' && 'font-telugu')}>
+            <MapPin className="size-3.5 shrink-0 text-gold" />
+            <span className={roomy ? undefined : 'truncate'}>{pick(venue.name, venue.name_te)}</span>
+          </Link>
         )}
       </div>
 
-      <article className="glass relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7">
-        <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full opacity-25 blur-3xl" style={{ background: kind.color }} />
-        <div className="relative flex flex-wrap items-center gap-2">
-          {day && (
-            <span className="font-display text-[0.62rem] tracking-[0.25em] text-gold-light uppercase sm:hidden">
-              {day} {mon} · {wd}
-            </span>
-          )}
-          {status && <StatusPill status={status} />}
-        </div>
-        <h3 className="display relative mt-2 text-[2rem] leading-tight text-pearl sm:text-4xl">{name}</h3>
-        {alt && alt !== name && <p className={lang === 'te' ? 'font-display text-[0.65rem] tracking-[0.25em] text-pearl/45 uppercase' : 'font-telugu text-pearl/55'}>{alt}</p>}
-
-        <div className="relative mt-4 grid gap-2 text-pearl/85">
-          <p className={cn('flex items-start gap-2.5', lang === 'te' && 'te')}>
-            <Clock className="mt-1 size-4 shrink-0 text-gold" />
-            <span>
-              {when}
-              {note && <span className="block text-sm text-pearl/55">{note}</span>}
-            </span>
-          </p>
-          {venue && (
-            <Link to={`/location#venue-${venue.id}`} className="flex items-start gap-2.5 transition hover:text-gold-light">
-              <MapPin className="mt-1 size-4 shrink-0 text-gold" />
-              <span className={cn(lang === 'te' && 'te')}>
-                {pick(venue.name, venue.name_te)}
-                <span className="block text-sm text-pearl/50">{venueAddress(venue, lang)}</span>
-              </span>
-            </Link>
-          )}
-        </div>
-
+      {/* status / add to calendar */}
+      <div className="flex flex-col items-end gap-1.5">
+        {(status === 'live' || status === 'today') && <StatusPill status={status} />}
         {e.starts_at && status !== 'done' && (
           <button
             onClick={() =>
@@ -122,12 +118,14 @@ function EventCard({ e, venue }: { e: WeddingEvent; venue: Venue | undefined }) 
                 description: e.time_label || undefined,
               })
             }
-            className="relative mt-5 inline-flex items-center gap-2 font-display text-[0.6rem] tracking-[0.25em] text-gold-light/80 uppercase transition hover:text-gold-light"
+            className="flex size-9 items-center justify-center rounded-full border border-gold/30 text-gold-light transition hover:border-gold/70 hover:bg-gold/10"
+            aria-label={`${t('addToCalendar')}: ${name}`}
+            title={t('addToCalendar')}
           >
-            <CalendarPlus className="size-4" /> {t('addToCalendar')}
+            <CalendarPlus className="size-4" />
           </button>
         )}
-      </article>
+      </div>
     </motion.li>
   )
 }
@@ -135,23 +133,18 @@ function EventCard({ e, venue }: { e: WeddingEvent; venue: Venue | undefined }) 
 export default function EventsSection({ n }: { n?: number }) {
   const { t, lang } = useLang()
   const { events, venues } = useSiteData()
-  const listRef = useRef<HTMLOListElement>(null)
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] })
-  const line = useSpring(scrollYProgress, { stiffness: 80, damping: 20 })
   if (!events.length) return null
   const byId = new Map(venues.map((v) => [v.id, v]))
+  const roomy = events.length <= 4
 
   return (
-    <section className="relative px-4 py-16 sm:py-24" id="events">
+    <Screen id="events">
       <LuxHeading n={n} title={lang === 'te' ? 'శుభ కార్యక్రమాలు' : t('theCelebrations')} te={lang === 'te' ? undefined : 'శుభ కార్యక్రమాలు'} />
-      <ol ref={listRef} className="relative mx-auto grid max-w-3xl gap-6 sm:gap-8">
-        <div className="absolute top-6 bottom-6 left-7 w-px bg-gold/15 sm:left-[3.25rem]" aria-hidden="true">
-          <motion.div style={{ scaleY: line }} className="foil-bg h-full w-px origin-top" />
-        </div>
-        {orderEvents(events).map((e) => (
-          <EventCard key={e.id} e={e} venue={e.venue_id ? byId.get(e.venue_id) : undefined} />
+      <ol className={cn('mx-auto grid w-full max-w-2xl', roomy ? 'gap-3.5 sm:gap-5' : 'gap-2.5 sm:gap-3')}>
+        {orderEvents(events).map((e, i) => (
+          <EventCard key={e.id} i={i} roomy={roomy} e={e} venue={e.venue_id ? byId.get(e.venue_id) : undefined} />
         ))}
       </ol>
-    </section>
+    </Screen>
   )
 }
