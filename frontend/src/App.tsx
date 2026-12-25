@@ -43,6 +43,8 @@ function LoadError() {
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
+    // the home page is the book: it turns pages instead of scrolling
+    if (pathname === '/') return
     if (hash) {
       const el = document.getElementById(hash.slice(1))
       if (el) {

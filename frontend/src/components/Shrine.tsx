@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, type MotionValue } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useSiteData } from '../lib/site'
 import { cn } from '../lib/utils'
@@ -193,14 +193,20 @@ function DeityFigure({ d, side }: { d: Deity; side: 'he' | 'she' }) {
  * A small flock of real parakeets on the right: they fly in from the edge,
  * swoop down past the portrait, turn and climb away, wings beating.
  */
-function Flock() {
-  const birds = [
-    { w: '4.4rem', delay: 0, top: '9rem' },
-    { w: '3.6rem', delay: -1.1, top: '7rem' },
-    { w: '3rem', delay: -2.3, top: '11.5rem' },
-  ]
+function Flock({ small = false, className = 'absolute inset-0 hidden min-[1000px]:block' }: { small?: boolean; className?: string }) {
+  const birds = small
+    ? [
+        { w: '2.6rem', delay: 0, top: '3.4rem' },
+        { w: '2.2rem', delay: -0.9, top: '2.9rem' },
+        { w: '1.9rem', delay: -1.8, top: '4rem' },
+      ]
+    : [
+        { w: '4.4rem', delay: 0, top: '9rem' },
+        { w: '3.6rem', delay: -1.1, top: '7rem' },
+        { w: '3rem', delay: -2.3, top: '11.5rem' },
+      ]
   return (
-    <div className="absolute inset-0 hidden min-[1000px]:block">
+    <div className={className}>
       {birds.map((b, k) => (
         <div key={k} className="flock-path absolute right-0" style={{ top: b.top, width: b.w, animationDelay: `${b.delay}s` }}>
           <div className="flock-face relative" style={{ animationDelay: `${b.delay}s` }}>
@@ -346,5 +352,74 @@ function Akshintalu() {
         <ellipse key={k} cx={`${g.x}%`} cy={`${g.y}%`} rx={3.2 * g.s} ry={1.5 * g.s} fill={k % 9 ? '#f4c430' : '#e0303a'} opacity=".85" transform={`rotate(${g.a})`} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
       ))}
     </svg>
+  )
+}
+
+/** A small deity figure with its glowing prabhavali, for phone screens. */
+function MiniDeity({ d, side }: { d: Deity; side: 'he' | 'she' }) {
+  return (
+    <div className={cn('absolute bottom-[3.7rem] aspect-[0.8] w-[min(6.4rem,24vw)]', side === 'he' ? '-left-1' : '-right-1')}>
+      <div className="absolute top-[2%] left-1/2 aspect-square w-[95%] -translate-x-1/2">
+        <div className="animate-aura absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgb(255_224_150/0.75),rgb(255_190_90/0.35)_45%,transparent)]" />
+        <div className="prabha-rays absolute -inset-[12%] rounded-full opacity-60 [mask-image:radial-gradient(closest-side,black_55%,transparent)] bg-[repeating-conic-gradient(from_0deg,rgb(255_226_160/0.55)_0deg_3deg,transparent_3deg_12deg)]" />
+      </div>
+      <img src={d.src} alt={d.en} className="deity-breathe absolute inset-0 size-full object-contain object-bottom drop-shadow-[0_8px_14px_rgb(0_0_0/0.5)]" />
+    </div>
+  )
+}
+
+/**
+ * Phones: the same decorations as the wide screen, drawn in front of the card in
+ * the narrow margins around it: a mango-leaf thoranam under the header, banana
+ * leaves, bougainvillea and a parrot at the top corners, marigold strings down
+ * both sides, Krishna & Radha beside the closed card (giving way to lit deepams
+ * once it opens), and the flock of parakeets.
+ */
+export function PhoneDecor({ gods, className }: { gods?: MotionValue<number>; className?: string }) {
+  const none = useMotionValue(0)
+  const lamps = useTransform(gods ?? none, (v) => (gods ? 1 - v : 1))
+  const leaf = (L: boolean, rot: number, w: string, top: string, edge: string, delay: number) => (
+    <div className="banana-sway absolute" style={{ width: w, top, [L ? 'left' : 'right']: edge, transformOrigin: L ? '0% 50%' : '100% 50%', animationDelay: `${delay}s` }}>
+      <div style={{ transformOrigin: L ? '0% 50%' : '100% 50%', transform: `rotate(${L ? rot : -rot}deg)` }}>
+        <img src="/media/real/banana-leaf.webp" alt="" className={cn('h-auto w-full drop-shadow-[0_8px_10px_rgb(0_0_0/0.5)]', !L && '-scale-x-100')} />
+      </div>
+    </div>
+  )
+  return (
+    <div className={cn('pointer-events-none absolute inset-0 z-10 overflow-hidden', className)} aria-hidden="true">
+      {/* thoranam hanging just under the header */}
+      <div
+        className="banana-sway absolute inset-x-0 top-[2.9rem] h-[2.7rem] origin-top"
+        style={{ backgroundImage: 'url(/media/real/thoranam-real.webp)', backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x', backgroundPosition: 'center top', animationDuration: '9s' }}
+      />
+      {/* marigold strings down both sides */}
+      {(['l', 'r'] as const).map((side) => (
+        <div key={side} className={cn('absolute top-[5rem] origin-top-left scale-[0.72]', side === 'l' ? '-left-[0.25rem]' : 'right-[1.55rem]')}>
+          <Strand height="78svh" delay={side === 'l' ? -1.2 : -3.1} className="left-0" />
+        </div>
+      ))}
+      {/* banana leaves and bougainvillea at the top corners */}
+      {[true, false].map((L) => (
+        <div key={String(L)}>
+          {leaf(L, 70, '7.5rem', '2.2rem', '-2.6rem', -1.3)}
+          {leaf(L, 48, '8.5rem', '2rem', '-2.2rem', -3.1)}
+          <img src="/media/real/bougainvillea-1.webp" alt="" className="absolute top-[3.6rem] w-[3.4rem] drop-shadow-[0_4px_6px_rgb(0_0_0/0.45)]" style={{ [L ? 'left' : 'right']: '-0.7rem', rotate: `${L ? -12 : 12}deg` }} />
+          <img src="/media/real/bougainvillea-2.webp" alt="" className="absolute top-[6.4rem] w-[2.6rem] drop-shadow-[0_4px_6px_rgb(0_0_0/0.45)]" style={{ [L ? 'left' : 'right']: '-0.9rem', rotate: `${L ? 18 : -18}deg` }} />
+        </div>
+      ))}
+      <FlyingParrot className="top-[7.6rem] left-[0.1rem] h-[3.3rem] w-[1.4rem]" variant="a" delay={0} />
+      {/* Krishna & Radha beside the closed card; deepams once it is open */}
+      {gods && (
+        <motion.div className="absolute inset-0" style={{ opacity: gods }}>
+          <MiniDeity d={DEFAULT_PAIRS[0].he} side="he" />
+          <MiniDeity d={DEFAULT_PAIRS[0].she} side="she" />
+        </motion.div>
+      )}
+      <motion.div className="absolute inset-0" style={{ opacity: lamps }}>
+        <Deepam className="absolute bottom-[3.1rem] -left-1 h-[4.6rem] w-auto" />
+        <Deepam className="absolute bottom-[3.1rem] -right-1 h-[4.6rem] w-auto" />
+      </motion.div>
+      <Flock small className="flock-sm absolute inset-0" />
+    </div>
   )
 }

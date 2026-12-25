@@ -291,7 +291,7 @@ html.pv-screens { scroll-snap-type: y proximity; }
   0%, 100% { width: 1.6rem; height: 1.6rem; }
   50% { width: 2.6rem; height: 2.6rem; }
 }
-html.pv-book { scroll-snap-type: y mandatory; }
+html.pv-book, html.pv-book body { overflow: hidden; overscroll-behavior: none; }
 .deepam-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 0.9s ease-in-out infinite alternate; }
 @keyframes flame { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(0.9, 1.12) rotate(3deg); } }
 .deepam-glow { transform-box: fill-box; transform-origin: 50% 60%; animation: glowflick 1.7s ease-in-out infinite alternate; }
@@ -429,6 +429,15 @@ html.pv-book { scroll-snap-type: y mandatory; }
   34% { transform: translate(-11rem, -2rem); }
   44% { transform: translate(2rem, -9rem); }
   48%, 100% { transform: translate(10rem, -12rem); }
+}
+/* phones: the flock crosses the top, over the thoranam, right to left, and stays off the card's text */
+.flock-sm .flock-path { animation-name: flockPathSm; }
+.flock-sm .flock-face { animation: none; transform: scaleX(-1); }
+@keyframes flockPathSm {
+  0% { transform: translate(5rem, 0); }
+  14% { transform: translate(-30vw, 0.8rem); }
+  28% { transform: translate(-62vw, -0.2rem); }
+  42%, 100% { transform: translate(calc(-100vw - 6rem), 0.6rem); }
 }
 .flock-face { animation: flockFace 22s steps(1, end) infinite; transform: scaleX(-1); }
 @keyframes flockFace { 0% { transform: scaleX(-1); } 25% { transform: scaleX(1); } 49% { transform: scaleX(-1); } }

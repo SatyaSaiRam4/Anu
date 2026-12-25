@@ -69,7 +69,7 @@ function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex justify-center px-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-3 sm:pt-3">
       <div className="flex w-full max-w-3xl items-center justify-between gap-1.5 rounded-full border border-[#f3d98e]/60 bg-[linear-gradient(180deg,#6a1624,#4a0f18)] py-1 pr-1 pl-1 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] sm:gap-3 sm:pl-2">
-        <button onClick={() => (pathname === '/' && !hash ? window.scrollTo({ top: 0, behavior: 'smooth' }) : navigate('/'))} className="group flex shrink-0 items-center gap-2" aria-label="Invitation card">
+        <button onClick={() => (pathname === '/' && !hash ? window.dispatchEvent(new Event('pv-book-cover')) : navigate('/'))} className="group flex shrink-0 items-center gap-2" aria-label="Invitation card">
           <span className="relative flex size-9 items-center justify-center rounded-full bg-[radial-gradient(circle,#f8e4a8,#d4a64a)]">
             <Mandala className="absolute size-9 text-[#7d0a10]/40 transition duration-700 group-hover:rotate-90" />
             <span className="relative font-display text-[0.62rem] tracking-wider text-[#4a0f18]">{initialsMark}</span>

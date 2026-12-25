@@ -1,11 +1,11 @@
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Music, Pause } from 'lucide-react'
 import { useSite } from '../lib/site'
 import { useLocation } from 'react-router-dom'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import { Kalasham, TempleBorder } from './Ornaments'
-import { Table } from './Shrine'
+import { PhoneDecor, Table } from './Shrine'
 
 /**
  * The whole home page as a traditional Telugu shubhalekha: a turmeric-yellow
@@ -293,41 +293,86 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
   const { music } = useSite()
   const n = pages.length
   const host = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: host, offset: ['start start', 'end end'] })
-  const raw = useTransform(scrollYProgress, (v) => v * (n - 1))
+  // Pages turn one at a time (Next / Prev, swipe, wheel, arrow keys); the page is
+  // never scrolled, so nothing jumps when a phone's address bar shows or hides.
+  const raw = useMotionValue(0)
   const p = useSpring(raw, { stiffness: 140, damping: 26, mass: 0.5 })
   // on a wide screen the closed card sits centred, then slides right as it opens like a book
   const shift = useTransform(p, (v) => (wide ? `${50 * Math.min(1, v)}%` : '0%'))
   const godsOpacity = useTransform(p, (v) => 1 - Math.min(1, Math.max(0, v * 3)))
   const [at, setAt] = useState(0)
-  useMotionValueEvent(raw, 'change', (v) => setAt(Math.min(n - 1, Math.max(0, Math.round(v)))))
 
+  const atRef = useRef(0)
   const goTo = useCallback(
     (k: number) => {
-      const el = host.current
-      if (!el) return
       const i = Math.min(n - 1, Math.max(0, k))
-      window.scrollTo({ top: el.offsetTop + i * window.innerHeight, behavior: 'smooth' })
+      atRef.current = i
+      raw.set(i)
+      setAt(i)
     },
-    [n],
+    [n, raw],
   )
-  const atRef = useRef(0)
-  useEffect(() => {
-    atRef.current = at
-  }, [at])
+  // a hand-made turn: remembered, so the card stops turning by itself on later visits
+  const turn = useCallback(
+    (d: number) => {
+      markTurnedByHand()
+      goTo(atRef.current + d)
+    },
+    [goTo],
+  )
 
-  // arriving with #venue / #film / #wishes opens the book at that page
+  // arriving with #couple / #events … opens the book at that page; the logo goes back to the cover
   const { hash } = useLocation()
   const ids = pages.map((pg) => pg.id).join(',')
   useEffect(() => {
     const k = ids.split(',').indexOf(hash.slice(1))
     if (k <= 0) return
-    const id = setTimeout(() => {
-      const el = host.current
-      if (el) window.scrollTo({ top: el.offsetTop + k * window.innerHeight, behavior: 'instant' })
-    }, 60)
+    const id = setTimeout(() => goTo(k), 60)
     return () => clearTimeout(id)
-  }, [hash, ids])
+  }, [hash, ids, goTo])
+  useEffect(() => {
+    const home = () => goTo(0)
+    window.addEventListener('pv-book-cover', home)
+    return () => window.removeEventListener('pv-book-cover', home)
+  }, [goTo])
+
+  // mouse wheel / trackpad: one page per gesture (ignored over the Map / Video / Wishes cards)
+  useEffect(() => {
+    let lockedUntil = 0
+    const onWheel = (e: WheelEvent) => {
+      if (document.querySelector('[data-stage]')) return
+      if (Math.abs(e.deltaY) < 12 || performance.now() < lockedUntil) return
+      lockedUntil = performance.now() + 800
+      turn(e.deltaY > 0 ? 1 : -1)
+    }
+    window.addEventListener('wheel', onWheel, { passive: true })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [turn])
+
+  // touch: swipe left (or up) for the next page, right (or down) for the previous one
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s0 = touch.current
+    touch.current = null
+    if (!s0) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - s0.x
+    const dy = t.clientY - s0.y
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 45) return
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : -1) : dy < 0 ? 1 : -1)
+  }
+
+  // the home page itself never scrolls (and never pull-to-refreshes by accident)
+  useEffect(() => {
+    const h = document.documentElement
+    h.classList.add('pv-book')
+    window.scrollTo(0, 0)
+    return () => h.classList.remove('pv-book')
+  }, [])
 
   // until the visitor turns a page themselves (Next / Prev / arrows), the card opens
   // and turns its pages by itself on every visit; after that they turn pages by hand
@@ -365,54 +410,43 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
     const onKey = (e: KeyboardEvent) => {
       const el = host.current
       if (!el || (e.target as HTMLElement)?.closest('input, textarea, select, [contenteditable]')) return
-      const r = el.getBoundingClientRect()
-      if (r.bottom < window.innerHeight * 0.5 || r.top > 1) return
+      if (document.querySelector('[data-stage]')) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault()
-        markTurnedByHand()
-        goTo(atRef.current + 1)
+        turn(1)
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault()
-        markTurnedByHand()
-        goTo(atRef.current - 1)
+        turn(-1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goTo])
-
-  useEffect(() => {
-    document.documentElement.classList.add('pv-book')
-    return () => document.documentElement.classList.remove('pv-book')
-  }, [])
+  }, [turn])
 
   return (
-    <div ref={host} className="relative" style={{ height: `${n * 100}svh` }}>
-      {/* snap points and anchors, one per page */}
-      {pages.map((pg, i) => (
-        <div key={pg.id} id={pg.id} className="pointer-events-none absolute inset-x-0 h-svh snap-start" style={{ top: `${i * 100}svh` }} />
-      ))}
-
-      <div className="sticky top-0 h-svh overflow-hidden">
+    <div ref={host} className="relative isolate h-svh touch-none overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="absolute inset-0">
         <Table gods={godsOpacity} />
-        <div className="absolute inset-x-0 top-[4.1rem] bottom-[3.6rem] flex justify-center [perspective:2400px] sm:top-[4.9rem] sm:bottom-[4.2rem]">
+        <div className={cn('absolute inset-x-0 flex justify-center [perspective:2400px]', wide ? 'top-[4.9rem] bottom-[4.2rem]' : 'top-[5.3rem] bottom-[3.6rem] sm:top-[5.9rem] sm:bottom-[4.2rem]')}>
           <motion.div
-            className={cn('relative h-full [transform-style:preserve-3d]', wide ? 'w-[min(34rem,calc((100svh-6rem)*0.7))]' : 'w-[calc(100%-0.75rem)]')}
+            className={cn('relative h-full [transform-style:preserve-3d]', wide ? 'w-[min(34rem,calc((100svh-6rem)*0.7))]' : 'w-[calc(100%-2.6rem)] max-w-[34rem]')}
             style={{ x: shift }}
           >
             {/* page edges: the thickness of the unread pages */}
             <div className="absolute inset-y-1 -right-1.5 w-2 rounded-r bg-[repeating-linear-gradient(90deg,#f6dc84_0_1px,#d9b450_1px_2px)] shadow" />
             {pages.map((def, i) => (
-              <BookPage key={def.id} i={i} n={n} p={p} def={def} wide={wide} onNext={() => (markTurnedByHand(), goTo(i + 1))} />
+              <BookPage key={def.id} i={i} n={n} p={p} def={def} wide={wide} onNext={() => turn(1)} />
             ))}
           </motion.div>
         </div>
+
+        {!wide && <PhoneDecor gods={godsOpacity} />}
 
         {/* page controls: previous, which page of how many, next */}
         <nav className="absolute inset-x-0 bottom-1 z-[60] flex justify-center" aria-label="Pages">
           <div className="flex h-8 items-center gap-1 rounded-full border border-[#f3d98e]/70 bg-[linear-gradient(180deg,#6a1624,#4a0f18)] p-0.5 shadow-[0_4px_10px_-4px_rgb(0_0_0/0.6)]">
             <button
-              onClick={() => (markTurnedByHand(), goTo(at - 1))}
+              onClick={() => turn(-1)}
               disabled={at === 0}
               className="flex h-7 items-center gap-1 rounded-full px-2.5 font-display text-[0.58rem] tracking-[0.15em] text-[#f6e2a6] uppercase transition hover:bg-white/10 disabled:opacity-30"
               aria-label="Previous page"
@@ -425,7 +459,7 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
               </span>
             </p>
             <button
-              onClick={() => (markTurnedByHand(), goTo(at + 1))}
+              onClick={() => turn(1)}
               disabled={at === n - 1}
               className="foil-bg flex h-7 items-center gap-1 rounded-full px-3 font-display text-[0.6rem] tracking-[0.15em] text-[#4a0f18] uppercase transition disabled:opacity-30"
               aria-label="Next page"
@@ -469,15 +503,15 @@ export function Stage({ title, children, onBack }: { title: string; children: Re
     }
   }, [])
   return (
-    <div className="fixed inset-0 z-20">
+    <div className="fixed inset-0 z-20" data-stage>
       <Table />
-      <div className="absolute inset-x-0 top-[4.1rem] bottom-[3.6rem] flex justify-center [perspective:1800px] sm:top-[4.9rem] sm:bottom-[4.2rem]">
+      <div className={cn('absolute inset-x-0 flex justify-center [perspective:1800px]', wide ? 'top-[4.9rem] bottom-[4.2rem]' : 'top-[5.3rem] bottom-[3.6rem] sm:top-[5.9rem] sm:bottom-[4.2rem]')}>
         <motion.div
           key={title}
           initial={{ opacity: 0, rotateY: -35, scale: 0.94 }}
           animate={{ opacity: 1, rotateY: 0, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className={cn('relative h-full origin-left', wide ? 'w-[min(68rem,calc(100vw-22rem),(100svh-6rem)*1.4)]' : 'w-[calc(100%-0.75rem)]')}
+          className={cn('relative h-full origin-left', wide ? 'w-[min(68rem,calc(100vw-22rem),(100svh-6rem)*1.4)]' : 'w-[calc(100%-2.6rem)] max-w-[40rem]')}
           style={{ boxShadow: '0 25px 60px -20px rgb(40 10 0 / 0.75)' }}
         >
           <InBook.Provider value={true}>
@@ -487,6 +521,7 @@ export function Stage({ title, children, onBack }: { title: string; children: Re
           </InBook.Provider>
         </motion.div>
       </div>
+      {!wide && <PhoneDecor />}
       <nav className="absolute inset-x-0 bottom-1 z-[60] flex justify-center" aria-label="Card">
         <div className="flex h-8 items-center gap-1 rounded-full border border-[#f3d98e]/70 bg-[linear-gradient(180deg,#6a1624,#4a0f18)] p-0.5 shadow-[0_4px_10px_-4px_rgb(0_0_0/0.6)]">
           <button onClick={onBack} className="foil-bg flex h-7 items-center gap-1.5 rounded-full px-3.5 font-display text-[0.6rem] tracking-[0.15em] text-[#4a0f18] uppercase">
@@ -513,12 +548,15 @@ export function Stage({ title, children, onBack }: { title: string; children: Re
  * used for pages such as the wish form so they match the invitation.
  */
 export function CardPage({ children }: { children: ReactNode }) {
+  const wide = useWide()
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <div className="fixed inset-0">
         <Table />
       </div>
-      <div className="relative z-10 flex justify-center px-2 pt-[5.2rem] pb-16 sm:pt-24">
+      {/* phones: thoranam, leaves and marigold strings stay put while the form scrolls */}
+      {!wide && <PhoneDecor className="fixed z-20" />}
+      <div className="relative z-10 flex justify-center px-[1.35rem] pt-[5.6rem] pb-16 sm:px-8 sm:pt-24">
         <div className="book-page paper-yellow relative w-full max-w-2xl overflow-hidden rounded-md text-pearl shadow-[0_25px_60px_-20px_rgb(40_10_0/0.75)]">
           <CardArt />
           <div className="pointer-events-none absolute inset-2 border-[3px] border-double border-[#b3121b]/80 sm:inset-3" />
