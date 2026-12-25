@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Music, Pause } from 'lucide-react'
 import { useSite } from '../lib/site'
 import { useLocation } from 'react-router-dom'
@@ -239,6 +239,20 @@ function PaperBack({ i, show, flip }: { i: number; show: MotionValue<'visible' |
   )
 }
 
+/** 0 at rest on a page, 1 while a page is mid-turn (eased in and out at either end of the turn). */
+function pullBack(v: number) {
+  const f = v - Math.floor(v)
+  const t = Math.min(1, f / 0.22, (1 - f) / 0.22)
+  return t <= 0 ? 0 : t * t * (3 - 2 * t)
+}
+
+/** Phones: the page turns between 20% and 80% of each step (eased), still before and after. */
+function phoneLeaf(v: number) {
+  const k = Math.floor(v)
+  const t = Math.min(1, Math.max(0, (v - k - 0.2) / 0.6))
+  return k + t * t * (3 - 2 * t)
+}
+
 const HAND = 'pv-book-by-hand'
 function turnedByHand() {
   try {
@@ -265,7 +279,9 @@ function BookPage({ i, n, p, def, wide, onNext }: { i: number; n: number; p: Mot
   // only the page lying open in front of the reader takes taps and clicks
   const live = useTransform(p, (v) => (Math.abs(v - i) < 0.35 ? 'auto' : 'none'))
   // paint only what can be seen: pages not reached yet appear once the page above them starts to turn
-  const hidden = useTransform(p, (v) => (v - i > 1.02 && !wide ? 'hidden' : v < i - 0.999 ? 'hidden' : 'visible'))
+  // phones keep the last turned page lying open on the left, so the pulled-back view during
+  // the next turn shows a real two-page spread; anything older is out of sight
+  const hidden = useTransform(p, (v) => (v - i > 2.02 && !wide ? 'hidden' : v < i - 0.999 ? 'hidden' : 'visible'))
   // unturned pages: earlier ones on top; turned pages (left side): the latest turned on top
   const zIndex = useTransform(p, (v) => (v - i < 0.5 ? 2 * n - i : i))
   const frontShown = useTransform(p, (v) => (v - i < 0.5 ? 'visible' : 'hidden'))
@@ -296,22 +312,33 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
   const host = useRef<HTMLDivElement>(null)
   // Pages turn one at a time (Next / Prev, swipe, wheel, arrow keys); the page is
   // never scrolled, so nothing jumps when a phone's address bar shows or hides.
-  const raw = useMotionValue(0)
-  const p = useSpring(raw, { stiffness: 140, damping: 26, mass: 0.5 })
+  // p: where the reader is (0 = closed cover, 1 = second page, …), animated between pages
+  const p = useMotionValue(0)
+  // Phones: the page itself swings over only in the middle of each turn, while the view is
+  // pulled back to show the whole open book; desktop turns with p directly.
+  const leaf = useTransform(p, (v) => (wide ? v : phoneLeaf(v)))
   // on a wide screen the closed card sits centred, then slides right as it opens like a book
-  const shift = useTransform(p, (v) => (wide ? `${50 * Math.min(1, v)}%` : '0%'))
+  const shift = useTransform(p, (v) => (wide ? `${50 * Math.min(1, v)}%` : `${50 * pullBack(v)}%`))
+  // Phones: while a page turns, the view pulls back to show the whole open book (left and
+  // right pages, as on the website), then settles on the new page at full, readable size.
+  // Scaled about the spine (the card's left edge) and moved to the screen centre.
+  const zoom = useTransform(p, (v) => (wide ? 1 : 1 - 0.5 * pullBack(v)))
   const godsOpacity = useTransform(p, (v) => 1 - Math.min(1, Math.max(0, v * 3)))
   const [at, setAt] = useState(0)
 
   const atRef = useRef(0)
+  const wideRef = useRef(wide)
+  useEffect(() => {
+    wideRef.current = wide
+  }, [wide])
   const goTo = useCallback(
     (k: number) => {
       const i = Math.min(n - 1, Math.max(0, k))
       atRef.current = i
-      raw.set(i)
+      animate(p, i, wideRef.current ? { type: 'spring', stiffness: 140, damping: 26, mass: 0.5 } : { duration: 2.2, ease: 'easeInOut' })
       setAt(i)
     },
-    [n, raw],
+    [n, p],
   )
   // a hand-made turn: remembered, so the card stops turning by itself on later visits
   const turn = useCallback(
@@ -431,12 +458,12 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
         <div className={cn('absolute inset-x-0 flex justify-center [perspective:2400px]', wide ? 'top-[4.9rem] bottom-[4.2rem]' : 'top-[5.3rem] bottom-[3.6rem] sm:top-[5.9rem] sm:bottom-[4.2rem]')}>
           <motion.div
             className={cn('relative h-full [transform-style:preserve-3d]', wide ? 'w-[min(34rem,calc((100svh-6rem)*0.7))]' : 'w-[calc(100%-2.6rem)] max-w-[34rem]')}
-            style={{ x: shift }}
+            style={{ x: shift, scale: zoom, originX: 0 }}
           >
             {/* page edges: the thickness of the unread pages */}
             <div className="absolute inset-y-1 -right-1.5 w-2 rounded-r bg-[repeating-linear-gradient(90deg,#f6dc84_0_1px,#d9b450_1px_2px)] shadow" />
             {pages.map((def, i) => (
-              <BookPage key={def.id} i={i} n={n} p={p} def={def} wide={wide} onNext={() => turn(1)} />
+              <BookPage key={def.id} i={i} n={n} p={leaf} def={def} wide={wide} onNext={() => turn(1)} />
             ))}
           </motion.div>
         </div>
