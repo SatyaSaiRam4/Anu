@@ -264,7 +264,8 @@ function BookPage({ i, n, p, def, wide, onNext }: { i: number; n: number; p: Mot
   const lift = useTransform(p, (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v - i))) * 40)
   // only the page lying open in front of the reader takes taps and clicks
   const live = useTransform(p, (v) => (Math.abs(v - i) < 0.35 ? 'auto' : 'none'))
-  const hidden = useTransform(p, (v) => (v - i > 1.02 && !wide ? 'hidden' : v < i - 1.5 ? 'hidden' : 'visible'))
+  // paint only what can be seen: pages not reached yet appear once the page above them starts to turn
+  const hidden = useTransform(p, (v) => (v - i > 1.02 && !wide ? 'hidden' : v < i - 0.999 ? 'hidden' : 'visible'))
   // unturned pages: earlier ones on top; turned pages (left side): the latest turned on top
   const zIndex = useTransform(p, (v) => (v - i < 0.5 ? 2 * n - i : i))
   const frontShown = useTransform(p, (v) => (v - i < 0.5 ? 'visible' : 'hidden'))

@@ -25,7 +25,7 @@ export function Portrait({ photo, art, alt, className }: { photo?: string; art: 
         ) : (
           <>
             <Mandala className="animate-spin-slower absolute top-[42%] left-1/2 size-[135%] -translate-x-1/2 -translate-y-1/2 text-gold/20" />
-            <div className="absolute top-[42%] left-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/25 blur-3xl" />
+            <div className="absolute top-[42%] left-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(212_166_74/0.3),transparent)]" />
             <img src={art} alt={alt} className="absolute inset-x-[7%] top-[14%] w-[86%] drop-shadow-[0_14px_22px_rgb(90_50_10/0.3)] transition duration-[1.4s] group-hover:scale-105" loading="lazy" />
           </>
         )}

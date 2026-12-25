@@ -284,12 +284,15 @@ html.pv-screens { scroll-snap-type: y proximity; }
   background: linear-gradient(135deg, transparent 50%, rgb(0 0 0 / 0.12) 50%, #fff1bf 56%, #e9c25a 100%);
   border-top-left-radius: 0.4rem;
   box-shadow: -3px -3px 6px rgb(0 0 0 / 0.15);
+  /* grows and settles with a transform only: resizing it re-laid out the whole page every frame */
+  width: 2.6rem;
+  height: 2.6rem;
   animation: curl 2.4s ease-in-out infinite;
   transform-origin: 100% 100%;
 }
 @keyframes curl {
-  0%, 100% { width: 1.6rem; height: 1.6rem; }
-  50% { width: 2.6rem; height: 2.6rem; }
+  0%, 100% { transform: scale(0.62); }
+  50% { transform: scale(1); }
 }
 html.pv-book, html.pv-book body { overflow: hidden; overscroll-behavior: none; }
 .deepam-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 0.9s ease-in-out infinite alternate; }
@@ -443,3 +446,31 @@ html.pv-book, html.pv-book body { overflow: hidden; overscroll-behavior: none; }
 @keyframes flockFace { 0% { transform: scaleX(-1); } 25% { transform: scaleX(1); } 49% { transform: scaleX(-1); } }
 .heart-beat { animation: heartbeat 1.8s ease-in-out infinite; }
 @keyframes heartbeat { 0%, 60%, 100% { transform: scale(1); } 10% { transform: scale(1.22); } 20% { transform: scale(0.95); } 30% { transform: scale(1.12); } }
+
+/*
+ * Phones and tablets: keep only animations the GPU can run without repainting
+ * (sway, fly, run, flicker via opacity/transform). Effects that shift a
+ * background every frame, blend modes and full-screen glows made phones drop
+ * and redraw tiles, which showed as the whole screen blinking.
+ */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+  .animate-silk,
+  .foil-sheen,
+  .foil,
+  .foil-bg,
+  .prabha-rays,
+  .flower-turn,
+  .leaf-flutter,
+  .animate-glow,
+  .banana-sway[style*='thoranam'] {
+    animation: none !important;
+  }
+  .lamp-cast,
+  .lamp-flicker {
+    mix-blend-mode: normal;
+  }
+  .lamp-cast { opacity: 0.55; }
+  .lamp-flicker { animation: lampflick 1.6s steps(1, end) infinite; }
+  .grain::after { display: none; }
+  .mote:nth-child(n + 9) { display: none; }
+}

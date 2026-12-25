@@ -67,6 +67,8 @@ function useVisitTracking() {
   }, [pathname])
 }
 
+const touchOrSmall = typeof window !== 'undefined' && window.matchMedia('(max-width: 899px), (hover: none) and (pointer: coarse)').matches
+
 function PublicSite() {
   const { site, error, motion } = useSite()
   // the Namaste curtain greets every fresh visit to the home page (links to other pages skip it)
@@ -81,7 +83,8 @@ function PublicSite() {
 
   return (
     <>
-      <Petals active={motion} density={welcomed ? 0.6 : 1} />
+      {/* full-screen canvas redrawn every frame: desktop only, phones blinked under the load */}
+      {!touchOrSmall && <Petals active={motion} density={welcomed ? 0.6 : 1} />}
       {!welcomed && <Intro onDone={finishWelcome} />}
       <Layout>
         <ScrollManager />

@@ -147,7 +147,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   const bare = home || pathname.startsWith('/wishes')
   return (
     <div className="relative min-h-dvh overflow-x-clip">
-      <Atmosphere />
+      {/* the cloth covers the whole screen on these pages: no need to paint the glow behind it */}
+      {!bare && <Atmosphere />}
       <Navbar />
       <main>{children}</main>
       {!bare && <Footer />}
