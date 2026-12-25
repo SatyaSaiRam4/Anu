@@ -86,7 +86,10 @@ def root():
     return {"status": "ok", "service": "pelliverse-api"}
 
 
-@app.get("/health/db")
+# For uptime monitors (UptimeRobot sends HEAD by default): checks the database too,
+# so a ping also keeps the Render service and the Supabase database awake.
+@app.api_route("/health", methods=["GET", "HEAD"])
+@app.api_route("/health/db", methods=["GET", "HEAD"])
 def db_health(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"database": "connected"}
