@@ -55,3 +55,6 @@ parrot-flyup.webp
 parrot-flydown.webp
   "Rose-ringed parakeet in flight" by Rison Thumboor, CC BY 2.0
   https://commons.wikimedia.org/wiki/File:Rose-ringed_parakeet_in_flight_(23298645544).jpg
+
+kalasham.webp — "Kalasha.jpg" by Redtigerxyz, CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Kalasha.jpg  (background removed, cropped, resized)

@@ -108,6 +108,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* gold is painted only inside the text box: give Telugu vowel signs that rise above
+     tight line-heights (the tail of ే in శుభలేఖ) room, without moving the layout */
+  padding-block: 0.22em;
+  margin-block: -0.22em;
   animation: var(--animate-shimmer);
 }
 @utility foil-bg {
@@ -474,3 +478,6 @@ html.pv-book, html.pv-book body { overflow: hidden; overscroll-behavior: none; }
   .grain::after { display: none; }
   .mote:nth-child(n + 9) { display: none; }
 }
+
+/* same room for any other gradient-clipped text (e.g. the deity names) */
+.bg-clip-text { padding-block: 0.22em; margin-block: -0.22em; }

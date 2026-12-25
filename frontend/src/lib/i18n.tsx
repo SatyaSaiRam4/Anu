@@ -140,7 +140,7 @@ const dict = {
   noPlaceFound: ['No place found. Try a nearby town name.', 'ప్రదేశం దొరకలేదు. దగ్గరలోని ఊరు పేరు ప్రయత్నించండి.'],
   destinations: ['Destinations', 'వేదికలు'],
   tapToSee: ['Tap a destination to see it on the map', 'మ్యాప్‌లో చూడటానికి వేదికను తాకండి'],
-  enterToSeeDistance: ['Enter your location above to see how far you are.', 'దూరం తెలుసుకోవడానికి పైన మీ లొకేషన్ ఇవ్వండి.'],
+  enterToSeeDistance: ['Tap Live (or type your town) to see the exact distance in km.', 'ఖచ్చితమైన దూరం (కి.మీ.) తెలుసుకోవడానికి లైవ్ నొక్కండి లేదా మీ ఊరు టైప్ చేయండి.'],
   distanceTo: ['Distance to', 'దూరం'],
   change: ['Change', 'మార్చండి'],
   night: ['Night', 'రాత్రి'],

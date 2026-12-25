@@ -125,7 +125,7 @@ export default function LiveCamera({ open, onClose, onPhoto, onFail }: { open: b
                   className="flex flex-col items-center gap-1 text-white"
                 >
                   <RotateCcw className="size-7" />
-                  <span className="text-xs">{te ? 'మళ్ళీ తీయండి' : 'Retake'}</span>
+                  <span className="text-xs">{te ? 'మళ్లీ తీయండి' : 'Retake'}</span>
                 </button>
                 <button onClick={use} className="flex size-16 items-center justify-center rounded-full bg-[#d4a64a] text-[#4a0f18]" aria-label="Use this photo">
                   <Check className="size-8" />

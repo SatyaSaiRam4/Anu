@@ -170,8 +170,9 @@ function DistancePanel({ v, origin, route }: { v: Venue; origin: Origin | null; 
             )}
           </AnimatePresence>
         </div>
-        <a href={pinned ? directionsUrl(v, origin) : searchUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-lux shrink-0 px-4 py-2.5 text-[0.62rem]">
-          <Navigation className="size-4" /> {pinned ? t('navigate') : t('openInMaps')}
+        {/* before the guest shares where they are: the family's own Google Maps link; after: directions from them */}
+        <a href={origin && pinned ? directionsUrl(v, origin) : searchUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-lux shrink-0 px-4 py-2.5 text-[0.62rem]">
+          <Navigation className="size-4" /> {origin && pinned ? t('navigate') : t('openInMaps')}
         </a>
         <button className={icon} aria-label={t('copyAddress')} title={t('copyAddress')} onClick={async () => toast((await copyText([v.name, venueAddress(v, 'en')].filter(Boolean).join(', '))) ? t('copied') : 'Copy failed')}>
           <Copy className="size-4" />

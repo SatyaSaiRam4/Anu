@@ -4,7 +4,7 @@ import { useSite } from '../lib/site'
 import { useLocation } from 'react-router-dom'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
-import { Kalasham, TempleBorder } from './Ornaments'
+import { TempleBorder } from './Ornaments'
 import { PhoneDecor, Table } from './Shrine'
 
 /**
@@ -190,7 +190,8 @@ const VERSOS: { art: ReactNode; te: string; en: string; small?: string }[] = [
     en: 'A union as lovely as it is sacred',
   },
   {
-    art: <Kalasham className="h-[26%] w-auto" />,
+    // a real kalasham: copper pot, mango leaves and coconut (photo: Redtigerxyz, CC BY 3.0)
+    art: <img src="/media/real/kalasham.webp" alt="" className="h-[27%] w-auto drop-shadow-[0_10px_12px_rgb(90_40_0/0.4)]" />,
     te: 'మాంగల్యం తంతునానేనా\nమమ జీవన హేతునా\nకంఠే బధ్నామి శుభగే\nత్వం జీవ శరదాం శతం',
     en: 'With this sacred thread, live a hundred autumns',
     small: '॥ మాంగల్య ధారణ మంత్రం ॥',
@@ -324,6 +325,35 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
   // Scaled about the spine (the card's left edge) and moved to the screen centre.
   const zoom = useTransform(p, (v) => (wide ? 1 : 1 - 0.5 * pullBack(v)))
   const godsOpacity = useTransform(p, (v) => 1 - Math.min(1, Math.max(0, v * 3)))
+
+  // phones: once the welcome curtain has opened, the closed card travels up to the reader
+  const arrive = useMotionValue(wide ? 1 : 0)
+  const arriveScale = useTransform(arrive, (a) => 0.16 + 0.84 * a)
+  const arriveTilt = useTransform(arrive, (a) => 38 * (1 - a))
+  const arriveTurn = useTransform(arrive, (a) => -7 * (1 - a))
+  const arriveY = useTransform(arrive, (a) => `${18 * (1 - a)}%`)
+  useEffect(() => {
+    if (wide) {
+      arrive.set(1)
+      return
+    }
+    let run: ReturnType<typeof animate> | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // a beat after the curtain clears (its teardown costs frames), then a slow, even approach
+    const go = () => {
+      timer = setTimeout(() => {
+        run = animate(arrive, 1, { duration: 2.4, ease: [0.25, 0.8, 0.35, 1] })
+      }, 350)
+    }
+    // wait for the welcome curtain (and the loading screen before it) to be gone
+    if (document.documentElement.dataset.welcomed) go()
+    else window.addEventListener('pv-welcomed', go, { once: true })
+    return () => {
+      window.removeEventListener('pv-welcomed', go)
+      clearTimeout(timer)
+      run?.stop()
+    }
+  }, [wide, arrive])
   const [at, setAt] = useState(0)
 
   const atRef = useRef(0)
@@ -456,15 +486,18 @@ export default function Book({ pages }: { pages: BookPageDef[] }) {
       <div className="absolute inset-0">
         <Table gods={godsOpacity} />
         <div className={cn('absolute inset-x-0 flex justify-center [perspective:2400px]', wide ? 'top-[4.9rem] bottom-[4.2rem]' : 'top-[5.3rem] bottom-[3.6rem] sm:top-[5.9rem] sm:bottom-[4.2rem]')}>
+          {/* phones: the closed card arrives from far away, tilted back on the cloth, and comes up to the reader */}
           <motion.div
-            className={cn('relative h-full [transform-style:preserve-3d]', wide ? 'w-[min(34rem,calc((100svh-6rem)*0.7))]' : 'w-[calc(100%-2.6rem)] max-w-[34rem]')}
-            style={{ x: shift, scale: zoom, originX: 0 }}
+            className={cn('relative h-full [perspective:2400px]', wide ? 'w-[min(34rem,calc((100svh-6rem)*0.7))]' : 'w-[calc(100%-2.6rem)] max-w-[34rem]')}
+            style={{ scale: arriveScale, rotateX: arriveTilt, rotateZ: arriveTurn, y: arriveY }}
           >
-            {/* page edges: the thickness of the unread pages */}
-            <div className="absolute inset-y-1 -right-1.5 w-2 rounded-r bg-[repeating-linear-gradient(90deg,#f6dc84_0_1px,#d9b450_1px_2px)] shadow" />
-            {pages.map((def, i) => (
-              <BookPage key={def.id} i={i} n={n} p={leaf} def={def} wide={wide} onNext={() => turn(1)} />
-            ))}
+            <motion.div className="relative size-full [transform-style:preserve-3d]" style={{ x: shift, scale: zoom, originX: 0 }}>
+              {/* page edges: the thickness of the unread pages */}
+              <div className="absolute inset-y-1 -right-1.5 w-2 rounded-r bg-[repeating-linear-gradient(90deg,#f6dc84_0_1px,#d9b450_1px_2px)] shadow" />
+              {pages.map((def, i) => (
+                <BookPage key={def.id} i={i} n={n} p={leaf} def={def} wide={wide} onNext={() => turn(1)} />
+              ))}
+            </motion.div>
           </motion.div>
         </div>
 

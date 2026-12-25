@@ -74,6 +74,12 @@ function PublicSite() {
   // the Namaste curtain greets every fresh visit to the home page (links to other pages skip it)
   const [welcomed, setWelcomed] = useState(() => location.pathname !== '/')
   useVisitTracking()
+  // tells the book (which waits on phones) that the curtain is gone and it may come up to the reader
+  useEffect(() => {
+    if (!welcomed) return
+    document.documentElement.dataset.welcomed = '1'
+    window.dispatchEvent(new Event('pv-welcomed'))
+  }, [welcomed])
 
   if (error && !site) return <LoadError />
   if (!site) return <Splash />

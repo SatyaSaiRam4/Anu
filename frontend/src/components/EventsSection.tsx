@@ -72,11 +72,11 @@ function EventCard({ e, venue, i, roomy }: { e: WeddingEvent; venue: Venue | und
       {/* picture of the ceremony, with its date pinned on */}
       <div className="relative">
         <EventArt kind={e.kind} image={e.image_url} alt={name} className={cn('aspect-[4/5] w-full rounded-t-[999px] rounded-b-xl border-2', main ? 'border-gold' : 'border-gold/40')} />
-        <span className={cn('absolute -right-1.5 -bottom-1.5 flex min-w-8 flex-col items-center rounded-lg px-1 py-0.5 leading-none shadow', main ? 'foil-bg text-maroon-deep' : 'border border-gold/40 bg-white text-gold-light')}>
+        <span className={cn('absolute -right-1.5 -bottom-1.5 flex min-w-8 flex-col items-center rounded-lg px-1 py-0.5 leading-none shadow', main ? 'foil-bg text-maroon-deep' : 'border border-[#b3121b]/35 bg-white text-[#8a0e14]')}>
           {day ? (
             <>
-              <span className="font-serif text-base">{day}</span>
-              <span className={cn('font-display text-[0.45rem] tracking-[0.15em] uppercase', lang === 'te' && 'font-telugu tracking-normal')}>{mon}</span>
+              <span className="font-serif text-lg font-bold">{day}</span>
+              <span className={cn('font-display text-[0.5rem] font-semibold tracking-[0.12em] uppercase', lang === 'te' && 'font-telugu tracking-normal')}>{mon}</span>
             </>
           ) : (
             <Icon className="my-0.5 size-3.5" />
@@ -90,8 +90,9 @@ function EventCard({ e, venue, i, roomy }: { e: WeddingEvent; venue: Venue | und
           <span className={cn('text-pearl', roomy ? 'text-[1.25rem] leading-tight sm:truncate sm:text-[1.75rem]' : 'truncate text-[1.15rem] sm:text-2xl', lang === 'te' && (roomy ? 'font-telugu text-lg sm:text-2xl' : 'font-telugu text-base sm:text-xl'))}>{name}</span>
           {alt && alt !== name && <span className={cn('hidden truncate text-sm text-pearl/45 min-[400px]:inline', lang !== 'te' && 'font-telugu')}>{alt}</span>}
         </h3>
-        <p className={cn('mt-0.5 flex items-center gap-1.5 leading-snug text-pearl/75', roomy ? 'mt-1 text-[0.88rem] sm:text-base' : 'text-[0.8rem] sm:text-sm', lang === 'te' && 'font-telugu')}>
-          <Clock className="size-3.5 shrink-0 text-gold" />
+        {/* the date and time: printed dark and a little heavier so they read clearly on the paper */}
+        <p className={cn('mt-0.5 flex items-center gap-1.5 leading-snug font-semibold text-[#6b1208]', roomy ? 'mt-1 text-[0.95rem] sm:text-[1.08rem]' : 'text-[0.85rem] sm:text-[0.95rem]', lang === 'te' && 'font-telugu')}>
+          <Clock className="size-3.5 shrink-0 text-[#b3121b]" />
           <span className={roomy ? undefined : 'truncate'}>{when || t('dateSoon')}</span>
         </p>
         {note && <p className={cn('truncate pl-5 text-[0.72rem] text-pearl/50', lang === 'te' && 'font-telugu')}>{note}</p>}

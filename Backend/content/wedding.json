@@ -40,8 +40,13 @@
       "name": "Kalyana Vedika · Groom's Residence",
       "name_te": "కళ్యాణవేదిక · వరుడి స్వగృహం",
       "address": "Groom's residence, Undeswarapuram village",
-      "address_te": "ఉండేశ్వరపురం గ్రామంలో వరుడు స్వగృహము నందు",
-      "village": "Undeswarapuram"
+      "address_te": "ఉండేశ్వరపురం గ్రామంలో వరుని స్వగృహము నందు",
+      "village": "Undeswarapuram",
+      "latitude": 17.0963382,
+      "longitude": 81.7785653,
+      "maps_url": "https://maps.app.goo.gl/UgAByJio58DZRGUb6",
+      "pincode": "533293",
+      "state": "Andhra Pradesh"
     },
     {
       "key": "vindu",
@@ -50,7 +55,12 @@
       "name_te": "విందు · మా స్వగృహం",
       "address": "Our residence, Gopalapatnam",
       "address_te": "గోపాలపట్నంలో మా స్వగృహం నందు",
-      "village": "Gopalapatnam"
+      "village": "Gopalapatnam",
+      "latitude": 17.2803059,
+      "longitude": 82.4111379,
+      "maps_url": "https://maps.app.goo.gl/C7ZMbwvjJizds1Ye8",
+      "pincode": "533406",
+      "state": "Andhra Pradesh"
     }
   ],
   "events": [
@@ -69,9 +79,9 @@
       "kind": "mehendi",
       "name": "Mehendi",
       "name_te": "మెహందీ",
-      "starts_at": null,
-      "time_label": "Date will be shared soon",
-      "time_label_te": "తేదీ త్వరలో తెలియజేస్తాము",
+      "starts_at": "2026-12-28T00:00:00+05:30",
+      "time_label": "",
+      "time_label_te": "",
       "description": "",
       "description_te": "",
       "sort_order": 3
