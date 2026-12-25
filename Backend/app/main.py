@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
@@ -12,11 +13,13 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.bootstrap import ensure_defaults
+from app.load_content import load as load_content
 from app.database import SessionLocal, get_db
 from app.realtime import hub
 from app.routers import admin, media, public
 
 log = logging.getLogger("pelliverse")
+CONTENT_FILE = Path(__file__).resolve().parent.parent / "content" / "wedding.json"
 
 
 @asynccontextmanager
@@ -26,6 +29,12 @@ async def lifespan(_: FastAPI):
             ensure_defaults(db)
     except Exception:  # tables may not exist before the first migration
         log.exception("Could not ensure default rows; run `alembic upgrade head`.")
+    # There is no admin screen: content/wedding.json is the source of the wedding
+    # details, so load it on every start (safe to repeat; it updates in place).
+    try:
+        load_content(CONTENT_FILE)
+    except Exception:
+        log.exception("Could not load %s", CONTENT_FILE)
     yield
 
 
