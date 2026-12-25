@@ -442,9 +442,23 @@ html.pv-book, html.pv-book body { overflow: hidden; overscroll-behavior: none; }
 .flock-sm .flock-face { animation: none; transform: scaleX(-1); }
 @keyframes flockPathSm {
   0% { transform: translate(5rem, 0); }
-  14% { transform: translate(-30vw, 0.8rem); }
-  28% { transform: translate(-62vw, -0.2rem); }
-  42%, 100% { transform: translate(calc(-100vw - 6rem), 0.6rem); }
+  14% { transform: translate(-30vw, 0.35rem); }
+  28% { transform: translate(-62vw, 0); }
+  42%, 100% { transform: translate(calc(-100vw - 6rem), 0.3rem); }
+}
+/* phones: the corner parrot flies out along the garland band above the card and comes back to its flowers */
+.pfly-sm .pfly-path { animation-name: pflyPathSm; }
+.pfly-sm .pfly-flying { width: 3.6rem; left: -1rem; top: 6%; }
+.pfly-sm .pfly-flying .flap-b { top: 0.7rem; }
+@keyframes pflyPathSm {
+  0%, 40% { transform: translate(0, 0); }
+  44% { transform: translate(2.2rem, -0.35rem); }
+  52% { transform: translate(26vw, 0.1rem); }
+  61% { transform: translate(52vw, -0.25rem); }
+  62% { transform: translate(53vw, -0.2rem); }
+  71% { transform: translate(30vw, 0.15rem); }
+  79% { transform: translate(9vw, -0.3rem); }
+  84.5%, 100% { transform: translate(0, 0); }
 }
 .flock-face { animation: flockFace 22s steps(1, end) infinite; transform: scaleX(-1); }
 @keyframes flockFace { 0% { transform: scaleX(-1); } 25% { transform: scaleX(1); } 49% { transform: scaleX(-1); } }

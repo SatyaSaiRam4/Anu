@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
-import Intro from './components/Intro'
+import Intro, { ClosedCurtain } from './components/Intro'
 import { Atmosphere, Mandala } from './components/Lux'
 import Petals from './components/Petals'
 import { http } from './lib/api'
@@ -12,18 +12,6 @@ import { visitorId } from './lib/utils'
 import { GalleryPage, HomePage, InvitationPage, LocationPage, WishesPage } from './pages/PublicPages'
 
 const LivePage = lazy(() => import('./pages/LivePage'))
-
-function Splash() {
-  const { t } = useLang()
-  return (
-    <div className="relative flex h-dvh flex-col items-center justify-center gap-5 text-center">
-      <Atmosphere />
-      <Mandala className="animate-spin-slow size-24 text-gold/80" />
-      <p className="font-telugu text-lg text-gold-light">శ్రీరస్తు శుభమస్తు అవిఘ్నమస్తు</p>
-      <p className="eyebrow text-gold/70">{t('loading')}</p>
-    </div>
-  )
-}
 
 function LoadError() {
   const { t } = useLang()
@@ -82,7 +70,7 @@ function PublicSite() {
   }, [welcomed])
 
   if (error && !site) return <LoadError />
-  if (!site) return <Splash />
+  if (!site) return <ClosedCurtain />
 
   const finishWelcome = () => setWelcomed(true)
   const s = site.settings.sections
@@ -110,7 +98,7 @@ function PublicSite() {
 function LiveRoute() {
   const { site, error } = useSite()
   if (error && !site) return <LoadError />
-  if (!site) return <Splash />
+  if (!site) return <ClosedCurtain />
   return <LivePage />
 }
 
@@ -119,7 +107,7 @@ export default function App() {
     <BrowserRouter>
       <LangProvider>
         <ToastProvider>
-          <Suspense fallback={<Splash />}>
+          <Suspense fallback={<div className="h-dvh bg-night" />}>
             <Routes>
               <Route
                 path="/live"

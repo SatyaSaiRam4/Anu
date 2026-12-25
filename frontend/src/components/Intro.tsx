@@ -28,6 +28,16 @@ function Curtain({ side }: { side: 'l' | 'r' }) {
   )
 }
 
+/** Just the closed curtain: what a guest sees while the wedding details load, so the welcome follows without a cut. */
+export function ClosedCurtain() {
+  return (
+    <div className="fixed inset-0 z-50 overflow-hidden bg-night" aria-hidden="true">
+      <Curtain side="l" />
+      <Curtain side="r" />
+    </div>
+  )
+}
+
 export default function Intro({ onDone }: { onDone: () => void }) {
   const { t, pick, lang } = useLang()
   const { couple } = useSiteData()

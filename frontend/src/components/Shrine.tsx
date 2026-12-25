@@ -54,10 +54,10 @@ function Strand({ height, delay, className }: { height: string; delay: number; c
 }
 
 /** A real parakeet that sits, turns its head, then flies out towards the card and back to the same spot. */
-function FlyingParrot({ className, variant, delay }: { className: string; variant: 'a' | 'b'; delay: number }) {
+function FlyingParrot({ className, variant, delay, small = false }: { className: string; variant: 'a' | 'b'; delay: number; small?: boolean }) {
   const v = { ['--pd' as string]: `${-14 + delay}s` }
   return (
-    <div className={cn('absolute w-[2rem]', className)} style={v}>
+    <div className={cn('absolute w-[2rem]', small && 'pfly-sm', className)} style={v}>
       <span className="perch-shadow absolute top-[34%] left-0 h-2 w-9 rounded-[50%] bg-black/40 blur-[3px]" />
       <div className="pfly-path absolute inset-0">
         <div className="pfly-face absolute inset-0">
@@ -196,9 +196,9 @@ function DeityFigure({ d, side }: { d: Deity; side: 'he' | 'she' }) {
 function Flock({ small = false, className = 'absolute inset-0 hidden min-[1000px]:block' }: { small?: boolean; className?: string }) {
   const birds = small
     ? [
-        { w: '2.6rem', delay: 0, top: '3.4rem' },
-        { w: '2.2rem', delay: -0.9, top: '2.9rem' },
-        { w: '1.9rem', delay: -1.8, top: '4rem' },
+        { w: '2.5rem', delay: 0, top: '3.55rem' },
+        { w: '2.1rem', delay: -0.9, top: '3.25rem' },
+        { w: '1.9rem', delay: -1.8, top: '4.05rem' },
       ]
     : [
         { w: '4.4rem', delay: 0, top: '9rem' },
@@ -407,7 +407,8 @@ export function PhoneDecor({ gods, className }: { gods?: MotionValue<number>; cl
           <img src="/media/real/bougainvillea-2.webp" alt="" className="absolute top-[6.4rem] w-[2.6rem] drop-shadow-[0_4px_6px_rgb(0_0_0/0.45)]" style={{ [L ? 'left' : 'right']: '-0.9rem', rotate: `${L ? 18 : -18}deg` }} />
         </div>
       ))}
-      <FlyingParrot className="top-[7.6rem] left-[0.1rem] h-[3.3rem] w-[1.4rem]" variant="a" delay={0} />
+      {/* sits on the flowers at the top-left corner; flies only along the garland band, never over the card text */}
+      <FlyingParrot small className="z-[3] top-[3.1rem] left-[2.5rem] h-[4.4rem] w-[1.4rem]" variant="a" delay={-4} />
       {/* Krishna & Radha beside the closed card; deepams once it is open */}
       {gods && (
         <motion.div className="absolute inset-0" style={{ opacity: gods }}>
