@@ -12,6 +12,7 @@ import { visitorId } from './lib/utils'
 import { GalleryPage, HomePage, InvitationPage, LocationPage, WishesPage } from './pages/PublicPages'
 
 const LivePage = lazy(() => import('./pages/LivePage'))
+const AdminWishes = lazy(() => import('./pages/AdminWishes'))
 
 function LoadError() {
   const { t } = useLang()
@@ -109,6 +110,7 @@ export default function App() {
         <ToastProvider>
           <Suspense fallback={<div className="h-dvh bg-night" />}>
             <Routes>
+              <Route path="/admin" element={<AdminWishes />} />
               <Route
                 path="/live"
                 element={
