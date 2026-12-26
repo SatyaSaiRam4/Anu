@@ -156,6 +156,7 @@ export default function AdminWishes() {
                     </p>
                     <p className="text-xs opacity-55">
                       {when(w.created_at)}
+                      <span className="ml-2 text-[#ed4956]">♥ {w.likes ?? 0}</span>
                       {w.status !== 'approved' && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">{w.status}</span>}
                     </p>
                     <p className="mt-1.5 text-sm break-words whitespace-pre-line">{w.message}</p>

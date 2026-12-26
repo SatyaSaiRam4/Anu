@@ -2,6 +2,7 @@ import { Quote, Star } from 'lucide-react'
 import { useLang } from '../lib/i18n'
 import type { Wish } from '../lib/types'
 import { cn, formatShort, hasTelugu, initials } from '../lib/utils'
+import LikeButton from './LikeButton'
 
 export default function WishCard({ wish, large = false, className }: { wish: Wish; large?: boolean; className?: string }) {
   const { lang } = useLang()
@@ -40,6 +41,7 @@ export default function WishCard({ wish, large = false, className }: { wish: Wis
           {wish.relationship && <p className={cn('truncate text-pearl/55', large ? 'text-lg' : 'text-sm')}>{wish.relationship}</p>}
           {!large && <p className="text-xs text-pearl/35">{formatShort(wish.created_at, lang)}</p>}
         </div>
+        <LikeButton wish={wish} className="ml-auto shrink-0 self-end" />
       </div>
     </article>
   )

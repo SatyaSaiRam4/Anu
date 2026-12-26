@@ -179,6 +179,7 @@ class WishOut(ORM):
     photo_thumb_url: str
     language: str
     is_featured: bool
+    likes: int = 0
     created_at: datetime
 
 
@@ -386,6 +387,10 @@ class ImagePatch(BaseModel):
 
 class ReorderIn(BaseModel):
     ids: list[int] = Field(max_length=2000)
+
+
+class DeviceIn(BaseModel):
+    device: Annotated[str, StringConstraints(min_length=8, max_length=100)]
 
 
 class TokenIn(BaseModel):

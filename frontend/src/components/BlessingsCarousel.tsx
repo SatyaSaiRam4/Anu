@@ -5,6 +5,7 @@ import { useWishes } from '../lib/useWishes'
 import { useEffect, useState } from 'react'
 import type { Wish } from '../lib/types'
 import { cn, hasTelugu, initials } from '../lib/utils'
+import LikeButton from './LikeButton'
 import { Mandala } from './Lux'
 
 /** A guest's photo in a gold arch, or their initials on a gold medallion when they sent none. */
@@ -51,7 +52,9 @@ function BigCard({ wish, fresh }: { wish: Wish; fresh: boolean }) {
       </div>
 
       {/* below the photo: name, relation, comment */}
-      <footer className="shrink-0 border-t border-black/5 px-6 py-3.5 font-sans text-[clamp(0.95rem,1.25vw,1.2rem)] leading-snug text-[#262626]">
+      <footer className="shrink-0 border-t border-black/5 px-6 py-3 font-sans text-[clamp(0.95rem,1.25vw,1.2rem)] leading-snug text-[#262626]">
+        {/* the hearts row, as under an Instagram photo */}
+        <LikeButton wish={wish} dark className="mb-1.5" />
         <div className="flex items-baseline gap-2">
           <p className="truncate">
             <span className="font-semibold text-[#7d0a10]">Name:</span> {wish.guest_name}

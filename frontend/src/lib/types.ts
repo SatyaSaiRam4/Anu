@@ -167,6 +167,7 @@ export interface Wish {
   photo_thumb_url: string
   language: string
   is_featured: boolean
+  likes: number
   created_at: string
 }
 

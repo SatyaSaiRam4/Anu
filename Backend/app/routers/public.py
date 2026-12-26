@@ -1,10 +1,12 @@
 """Public (guest-facing) API."""
 from __future__ import annotations
 
+import hashlib
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -21,11 +23,13 @@ from app.models import (
     WeddingEvent,
     WeddingSettings,
     WeddingVenue,
+    WishLike,
 )
 from app.realtime import hub
 from app.schemas import (
     CategoryOut,
     CoupleOut,
+    DeviceIn,
     EventOut,
     ImageOut,
     InvitationOut,
@@ -142,6 +146,41 @@ def wishes(
         q = q.filter(GuestWish.id < before_id)
     items = q.order_by(GuestWish.id.desc()).limit(limit).all()
     return {"items": [WishOut.model_validate(w) for w in items], "total": approved_count(db)}
+
+
+def _device_hash(device: str) -> str:
+    """The browser's random id, hashed: enough to tell devices apart, nothing about the person."""
+    return hashlib.sha256(("pv-device:" + device.strip()).encode()).hexdigest()
+
+
+@router.get("/wishes/liked")
+def liked_wishes(device: str = Query(..., min_length=8, max_length=100), db: Session = Depends(get_db)):
+    """Which wishes this device has already given a heart to."""
+    ids = db.scalars(select(WishLike.wish_id).where(WishLike.device_hash == _device_hash(device))).all()
+    return {"ids": list(ids)}
+
+
+@router.post("/wishes/{wish_id}/like", dependencies=[Depends(rate_limit("like", 120, 600))])
+def like_wish(wish_id: int, body: DeviceIn, db: Session = Depends(get_db)):
+    """One heart per device: a second like from the same device changes nothing."""
+    w = db.get(GuestWish, wish_id)
+    if not w or w.status != "approved":
+        raise HTTPException(404, "This wish is no longer here.")
+    added = db.execute(
+        pg_insert(WishLike)
+        .values(wish_id=wish_id, device_hash=_device_hash(body.device))
+        .on_conflict_do_nothing(constraint="uq_wish_like_device")
+        .returning(WishLike.id)
+    ).scalar_one_or_none()
+    if added:
+        # the count is always the number of devices that liked it, so it can never drift
+        total = select(func.count()).select_from(WishLike).where(WishLike.wish_id == wish_id).scalar_subquery()
+        db.execute(update(GuestWish).where(GuestWish.id == wish_id).values(likes=total))
+    db.commit()
+    db.refresh(w)
+    if added:
+        hub.broadcast_from_thread({"type": "wish_updated", "wish": wish_payload(w), "count": approved_count(db)})
+    return {"likes": w.likes, "liked": True}
 
 
 @router.post(

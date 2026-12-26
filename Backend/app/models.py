@@ -15,6 +15,7 @@ from sqlalchemy import (
     LargeBinary,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -222,6 +223,19 @@ class GuestWish(TimestampMixin, Base):
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ip_hash: Mapped[str] = mapped_column(String(64), default="")
+    likes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class WishLike(Base):
+    """One heart per device per wish: the unique pair is what stops a device liking twice."""
+
+    __tablename__ = "wish_likes"
+    __table_args__ = (UniqueConstraint("wish_id", "device_hash", name="uq_wish_like_device"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    wish_id: Mapped[int] = mapped_column(ForeignKey("guest_wishes.id", ondelete="CASCADE"), index=True)
+    device_hash: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class GuestUpload(TimestampMixin, Base):
