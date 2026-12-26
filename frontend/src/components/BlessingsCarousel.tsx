@@ -49,12 +49,12 @@ function BigCard({ wish, fresh }: { wish: Wish; fresh: boolean }) {
             <p className={cn('text-[clamp(1.3rem,2.6vw,2.6rem)] leading-snug text-white drop-shadow-[0_2px_6px_rgb(0_0_0/0.45)]', te ? 'font-telugu' : 'font-serif italic')}>“{wish.message}”</p>
           </div>
         )}
+        {/* the heart sits on the photo's bottom-right corner */}
+        <LikeButton wish={wish} overlay className="absolute right-3 bottom-3 z-10" />
       </div>
 
       {/* below the photo: name, relation, comment */}
       <footer className="shrink-0 border-t border-black/5 px-6 py-3 font-sans text-[clamp(0.95rem,1.25vw,1.2rem)] leading-snug text-[#262626]">
-        {/* the hearts row, as under an Instagram photo */}
-        <LikeButton wish={wish} dark className="mb-1.5" />
         <div className="flex items-baseline gap-2">
           <p className="truncate">
             <span className="font-semibold text-[#7d0a10]">Name:</span> {wish.guest_name}
