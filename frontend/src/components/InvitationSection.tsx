@@ -39,15 +39,15 @@ export function InvitationCard({ compact = false }: { compact?: boolean }) {
 
           <div className="mt-9 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
             <div>
-              <p className="eyebrow mb-2 text-[0.58rem]">{t('groom')}</p>
-              <p className="display foil text-4xl leading-tight sm:text-[2.6rem]">{groom}</p>
-              {groomParents && <p className={cn('mt-2 text-sm text-pearl/65', te)}>{t('sonOf')} {groomParents}</p>}
-            </div>
-            <p className="font-serif italic font-light text-5xl text-rose">&amp;</p>
-            <div>
               <p className="eyebrow mb-2 text-[0.58rem]">{t('bride')}</p>
               <p className="display foil text-4xl leading-tight sm:text-[2.6rem]">{bride}</p>
               {brideParents && <p className={cn('mt-2 text-sm text-pearl/65', te)}>{t('daughterOf')} {brideParents}</p>}
+            </div>
+            <p className="font-serif italic font-light text-5xl text-rose">&amp;</p>
+            <div>
+              <p className="eyebrow mb-2 text-[0.58rem]">{t('groom')}</p>
+              <p className="display foil text-4xl leading-tight sm:text-[2.6rem]">{groom}</p>
+              {groomParents && <p className={cn('mt-2 text-sm text-pearl/65', te)}>{t('sonOf')} {groomParents}</p>}
             </div>
           </div>
 
@@ -166,7 +166,7 @@ export default function InvitationSection({ full = false }: { full?: boolean }) 
   const toast = useToast()
   const cardRef = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
-  const fileBase = `wedding-invitation-${(couple.groom_name || 'groom').split(' ')[0]}-${(couple.bride_name || 'bride').split(' ')[0]}`.toLowerCase()
+  const fileBase = `wedding-invitation-${(couple.bride_name || 'bride').split(' ')[0]}-${(couple.groom_name || 'groom').split(' ')[0]}`.toLowerCase()
 
   const download = async () => {
     setBusy(true)

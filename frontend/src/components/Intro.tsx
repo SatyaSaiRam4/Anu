@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
+import { coupleShort } from '../lib/utils'
 import { Lantern, Mandala } from './Lux'
 import { burstPetals } from './Petals'
 import { Thoranam } from './Decor'
@@ -130,7 +131,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
               <p className="intro-fade mt-4 text-pearl/80">
                 <span className="italic">{lang === 'te' ? 'వివాహ మహోత్సవానికి సాదర ఆహ్వానం' : 'to the wedding celebration of'}</span>
                 <span className="mt-1 block font-script text-[clamp(2.2rem,6svh,3rem)] leading-none text-pearl">
-                  {groom.split(' ')[0]} <span className="font-serif font-light text-rose italic">&amp;</span> {bride.split(' ')[0]}
+                  {coupleShort(bride, lang)[0]} <span className="font-serif font-light text-rose italic">&amp;</span> {coupleShort(bride, lang)[1]}
                 </span>
               </p>
             )}

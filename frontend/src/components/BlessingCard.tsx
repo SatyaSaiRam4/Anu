@@ -7,7 +7,7 @@ import { Corner, Kalasham, Lotus, TempleBorder } from './Ornaments'
 const BlessingCard = forwardRef<HTMLDivElement, { name: string; relationship: string; message: string; photo?: string }>(
   function BlessingCard({ name, relationship, message, photo }, ref) {
     const { couple, settings } = useSiteData()
-    const names = [couple.groom_name, couple.bride_name].filter(Boolean).join(' & ')
+    const names = [couple.bride_name, couple.groom_name].filter(Boolean).join(' & ')
     return (
       <div ref={ref} className="relative w-[360px] overflow-hidden bg-ivory p-3 text-center" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
         <div className="relative rounded-xl border border-gold/60 bg-[radial-gradient(circle_at_50%_0%,#fff7e3,#f6ecd8)] px-6 pt-6 pb-7" style={{ boxShadow: 'inset 0 0 0 5px #fdf8ee, inset 0 0 0 6px rgb(184 137 44 / 0.45)' }}>

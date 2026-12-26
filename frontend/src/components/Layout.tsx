@@ -4,7 +4,7 @@ import { type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useSite, useSiteData } from '../lib/site'
-import { cn } from '../lib/utils'
+import { cn, coupleShort, GROOM_SHORT } from '../lib/utils'
 import { Elephants } from './Decor'
 import { Atmosphere, LuxDivider, Mandala } from './Lux'
 import MapButton from './MapButton'
@@ -64,7 +64,7 @@ function Navbar() {
   const navigate = useNavigate()
   const { pathname, hash } = useLocation()
   const items = NAV_ITEMS.filter((n) => settings.sections[n.section] && (n.id !== 'video' || invitation.video_url))
-  const initialsMark = couple.groom_name && couple.bride_name ? `${couple.groom_name.trim()[0]}·${couple.bride_name.trim()[0]}` : 'PV'
+  const initialsMark = couple.groom_name && couple.bride_name ? `${couple.bride_name.trim()[0]}·${GROOM_SHORT.en[0]}` : 'PV'
 
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex justify-center px-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-3 sm:pt-3">
@@ -101,7 +101,7 @@ function Navbar() {
 }
 
 export function Footer() {
-  const { t, pick } = useLang()
+  const { t, pick, lang } = useLang()
   const { settings, couple } = useSiteData()
   const link = settings.developer_link
   const groom = pick(couple.groom_name, couple.groom_name_te)
@@ -113,7 +113,7 @@ export function Footer() {
       <p className="relative font-telugu text-gold-light/80">{settings.blessing_line_te}</p>
       {groom && bride && (
         <p className="relative mt-3 font-script text-5xl text-pearl sm:text-6xl">
-          {groom.split(' ')[0]} <span className="font-serif italic font-light text-gold">&amp;</span> {bride.split(' ')[0]}
+          {coupleShort(bride, lang)[0]} <span className="font-serif italic font-light text-gold">&amp;</span> {coupleShort(bride, lang)[1]}
         </p>
       )}
       <LuxDivider className="relative my-8" />

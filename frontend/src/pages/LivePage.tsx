@@ -8,7 +8,7 @@ import Petals from '../components/Petals'
 import { useSiteData } from '../lib/site'
 import type { Wish } from '../lib/types'
 import { useWishes } from '../lib/useWishes'
-import { siteUrl } from '../lib/utils'
+import { coupleShort, siteUrl } from '../lib/utils'
 
 /**
  * The big-screen wall for the venue: every blessing scrolls past as a large
@@ -38,7 +38,7 @@ export default function LivePage() {
   }, [])
 
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())
-  const names = [couple.groom_name, couple.bride_name].filter(Boolean)
+  const names = [couple.bride_name, couple.groom_name].filter(Boolean)
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden text-pearl">
@@ -53,7 +53,7 @@ export default function LivePage() {
             <p className="foil font-script text-[clamp(2rem,min(3.4vw,7vh),4.6rem)] leading-tight">
               {names.length === 2 ? (
                 <>
-                  {names[0].split(' ')[0]} <span className="font-serif font-light italic">&amp;</span> {names[1].split(' ')[0]}
+                  {coupleShort(names[0], 'en')[0]} <span className="font-serif font-light italic">&amp;</span> {coupleShort(names[0], 'en')[1]}
                 </>
               ) : (
                 settings.site_title

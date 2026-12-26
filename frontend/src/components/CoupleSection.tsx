@@ -72,17 +72,6 @@ export default function CoupleSection({ n }: { n?: number }) {
       <div className="mx-auto grid w-full max-w-4xl grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-8">
         <Person
           side="l"
-          role={t('groom')}
-          name={pick(couple.groom_name, couple.groom_name_te) || t('groom')}
-          alt={lang === 'te' ? couple.groom_name : couple.groom_name_te}
-          parents={gp ? `${t('sonOf')} ${gp}` : ''}
-          intro={pick(couple.groom_intro, couple.groom_intro_te)}
-          photo={couple.groom_photo_url}
-          art={ART.groom}
-        />
-        <span className="self-center pb-16 font-serif text-4xl font-light text-rose italic sm:text-6xl">&amp;</span>
-        <Person
-          side="r"
           role={t('bride')}
           name={pick(couple.bride_name, couple.bride_name_te) || t('bride')}
           alt={lang === 'te' ? couple.bride_name : couple.bride_name_te}
@@ -90,6 +79,17 @@ export default function CoupleSection({ n }: { n?: number }) {
           intro={pick(couple.bride_intro, couple.bride_intro_te)}
           photo={couple.bride_photo_url}
           art={ART.bride}
+        />
+        <span className="self-center pb-16 font-serif text-4xl font-light text-rose italic sm:text-6xl">&amp;</span>
+        <Person
+          side="r"
+          role={t('groom')}
+          name={pick(couple.groom_name, couple.groom_name_te) || t('groom')}
+          alt={lang === 'te' ? couple.groom_name : couple.groom_name_te}
+          parents={gp ? `${t('sonOf')} ${gp}` : ''}
+          intro={pick(couple.groom_intro, couple.groom_intro_te)}
+          photo={couple.groom_photo_url}
+          art={ART.groom}
         />
       </div>
       {story && (

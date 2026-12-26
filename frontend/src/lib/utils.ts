@@ -278,6 +278,14 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
+/** What the family calls the groom: used wherever the couple appear by first name ("Anusha & Subbu"). */
+export const GROOM_SHORT = { en: 'Subbu', te: 'సుబ్బు' } as const
+
+/** The bride's first name and the groom's short name, bride first. */
+export function coupleShort(brideName: string, lang: 'en' | 'te'): [string, string] {
+  return [brideName.trim().split(' ')[0], GROOM_SHORT[lang]]
+}
+
 export function initials(name: string): string {
   return name.trim().charAt(0).toUpperCase()
 }

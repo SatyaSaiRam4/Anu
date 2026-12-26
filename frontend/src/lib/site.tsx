@@ -49,7 +49,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     if (/^#[0-9a-f]{6}$/i.test(s.theme_primary)) root.setProperty('--pv-primary', s.theme_primary)
     if (/^#[0-9a-f]{6}$/i.test(s.theme_accent)) root.setProperty('--pv-accent', s.theme_accent)
     const c = site.couple
-    const names = c.bride_name && c.groom_name ? `${c.groom_name} & ${c.bride_name}` : ''
+    const names = c.bride_name && c.groom_name ? `${c.bride_name} & ${c.groom_name}` : ''
     document.title = names ? `${names} · ${s.site_title}` : `${s.site_title} – ${s.site_tagline}`
   }, [site])
 

@@ -53,17 +53,17 @@ export default function Hero() {
         </motion.div>
 
         <motion.div variants={item} className="w-full">
-          <p className="font-telugu text-[0.7rem] text-pearl/60">చిరంజీవి</p>
-          <p className="font-telugu-display text-[clamp(1.7rem,4.6svh,2.5rem)] leading-tight text-[#7d0a10]">{groomTe}</p>
-          {lang === 'en' && couple.groom_name && <p className="font-display text-[0.58rem] tracking-[0.3em] text-pearl/60 uppercase">{couple.groom_name}</p>}
+          <p className="font-telugu text-[0.7rem] text-pearl/60">చిరంజీవి లక్ష్మీ సౌభాగ్యవతి</p>
+          <p className="font-telugu-display text-[clamp(1.7rem,4.6svh,2.5rem)] leading-tight text-[#7d0a10]">{brideTe}</p>
+          {lang === 'en' && couple.bride_name && <p className="font-display text-[0.58rem] tracking-[0.3em] text-pearl/60 uppercase">{couple.bride_name}</p>}
           <div className="my-[0.6svh] flex items-center justify-center gap-3 text-[#b3121b]" aria-hidden="true">
             <span className="h-px w-10 bg-current/50" />
             <img src={ART.couple} alt="" className="h-[clamp(2.6rem,6svh,3.6rem)] w-auto" />
             <span className="h-px w-10 bg-current/50" />
           </div>
-          <p className="font-telugu text-[0.7rem] text-pearl/60">చిరంజీవి లక్ష్మీ సౌభాగ్యవతి</p>
-          <p className="font-telugu-display text-[clamp(1.7rem,4.6svh,2.5rem)] leading-tight text-[#7d0a10]">{brideTe}</p>
-          {lang === 'en' && couple.bride_name && <p className="font-display text-[0.58rem] tracking-[0.3em] text-pearl/60 uppercase">{couple.bride_name}</p>}
+          <p className="font-telugu text-[0.7rem] text-pearl/60">చిరంజీవి</p>
+          <p className="font-telugu-display text-[clamp(1.7rem,4.6svh,2.5rem)] leading-tight text-[#7d0a10]">{groomTe}</p>
+          {lang === 'en' && couple.groom_name && <p className="font-display text-[0.58rem] tracking-[0.3em] text-pearl/60 uppercase">{couple.groom_name}</p>}
         </motion.div>
 
         {dp && (
