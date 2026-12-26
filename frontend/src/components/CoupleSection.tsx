@@ -36,6 +36,8 @@ export function Portrait({ photo, art, alt, className }: { photo?: string; art: 
 }
 
 function Person({ role, name, alt, parents, intro, photo, art, side }: { role: string; name: string; alt: string; parents: string; intro: string; photo: string; art: string; side: 'l' | 'r' }) {
+  // a long word ("Subrahmanyam") gets a smaller size so it never breaks mid-word
+  const longName = Math.max(...name.split(/\s+/).map((w) => w.length)) > 9
   const { lang } = useLang()
   const { motion: on } = useSite()
   return (
@@ -52,7 +54,7 @@ function Person({ role, name, alt, parents, intro, photo, art, side }: { role: s
           {role}
         </span>
       </div>
-      <h3 className="display foil mt-6 max-w-full text-[clamp(1.2rem,min(5.4vw,3.4svh),2.2rem)] leading-tight [overflow-wrap:anywhere]">{name}</h3>
+      <h3 className={cn('display foil mt-6 max-w-full leading-tight break-words', longName ? 'text-[clamp(1.05rem,min(4.6vw,2.9svh),1.85rem)]' : 'text-[clamp(1.2rem,min(5.4vw,3.4svh),2.2rem)]')}>{name}</h3>
       {alt && <p className={lang === 'te' ? 'font-display text-[0.55rem] tracking-[0.25em] text-pearl/50 uppercase' : 'font-telugu text-sm text-pearl/55'}>{alt}</p>}
       {parents && <p className={cn('mt-2 max-w-[16rem] text-[0.82rem] leading-snug text-pearl/75 sm:text-base', lang === 'te' && 'te')}>{parents}</p>}
       {intro && <p className={cn('mt-1.5 line-clamp-3 max-w-xs text-sm text-pearl/60 italic', lang === 'te' && 'te not-italic')}>{intro}</p>}

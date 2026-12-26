@@ -96,10 +96,8 @@ export default function Hero() {
 
 /** Last page: who invites, and the traditional closing words. */
 export function BackCover() {
-  const { pick, lang } = useLang()
+  const { lang } = useLang()
   const { invitation, couple } = useSiteData()
-  const hosts = pick(invitation.hosts, invitation.hosts_te) || ''
-  const names = hosts.split('\n').slice(1)
   const headTe = (invitation.hosts_te || '').split('\n')[0] || 'ఆహ్వానించు వారు'
   return (
     <div className="flex h-full flex-col items-center justify-evenly text-center">
@@ -107,22 +105,18 @@ export function BackCover() {
       <div>
         <p className="foil font-telugu-display text-[clamp(1.8rem,4.6svh,2.5rem)]">{headTe}</p>
         {lang === 'en' && <p className="font-display text-[0.6rem] tracking-[0.35em] text-gold-light uppercase">Invited by</p>}
-        {names.map((n) => (
-          <p key={n} className={lang === 'te' ? 'mt-1 font-telugu text-lg text-pearl' : 'mt-1 text-lg text-pearl'}>
-            {n}
-          </p>
-        ))}
-        {lang === 'en' && invitation.hosts_te && <p className="mt-1 font-telugu text-sm text-pearl/70">{invitation.hosts_te.split('\n').slice(1).join(' ')}</p>}
       </div>
-      <div className="grid w-full grid-cols-2 gap-3 text-sm">
-        <div className="glass rounded-xl p-2.5">
-          <p className="font-telugu text-[0.7rem] text-[#b3121b]">వరుని తల్లిదండ్రులు</p>
-          <p className="font-telugu text-[0.85rem] leading-snug text-pearl">{couple.groom_parents_te || couple.groom_parents}</p>
-        </div>
-        <div className="glass rounded-xl p-2.5">
-          <p className="font-telugu text-[0.7rem] text-[#b3121b]">వధువు తల్లిదండ్రులు</p>
-          <p className="font-telugu text-[0.85rem] leading-snug text-pearl">{couple.bride_parents_te || couple.bride_parents}</p>
-        </div>
+      {/* the bride's parents (the hosts) first */}
+      <div className="grid w-full grid-cols-2 gap-3">
+        {[
+          ['వధువు తల్లిదండ్రులు', couple.bride_parents_te || couple.bride_parents],
+          ['వరుని తల్లిదండ్రులు', couple.groom_parents_te || couple.groom_parents],
+        ].map(([label, parents]) => (
+          <div key={label} className="glass rounded-xl px-2.5 py-3">
+            <p className="font-telugu text-[clamp(0.82rem,1.9svh,1rem)] font-semibold text-[#b3121b]">{label}</p>
+            <p className="mt-1 font-telugu text-[clamp(0.98rem,2.3svh,1.22rem)] leading-snug text-pearl">{parents}</p>
+          </div>
+        ))}
       </div>
       <div>
         <p className="font-telugu-display text-[clamp(1.4rem,3.4svh,2rem)] text-[#2f6b3c]">మీ రాక మాకు ఎంతో సంతోషం</p>
